@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 68" role="img" aria-label="Türkiye İstatistik Kurumu">
+  <rect width="196" height="68" rx="8" fill="#fff"/>
+  <circle cx="34" cy="34" r="25" fill="#9f1d35"/>
+  <path d="M19 23h30v6H37v24h-7V29H19Z" fill="#fff"/>
+  <g fill="#171b18" font-family="Arial, sans-serif" font-weight="700">
+    <text x="67" y="33" font-size="21" letter-spacing="1.2">TÜİK</text>
+    <text x="67" y="49" font-size="10">TÜRKİYE İSTATİSTİK</text>
+    <text x="67" y="60" font-size="10">KURUMU</text>
+  </g>
+</svg>

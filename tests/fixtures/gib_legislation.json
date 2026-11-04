@@ -1,0 +1,28 @@
+{
+  "status": 200,
+  "statusMessage": "Ok",
+  "resultContainer": {
+    "results": [
+      {
+        "entityType": "TEBLIG",
+        "text": "596 SIRA NOLU VERGİ USUL KANUNU GENEL TEBLİĞİ",
+        "url": "https://gib.gov.tr/mevzuat/kanun/434/teblig/11884",
+        "kanunNo": "213",
+        "kanunTitle": "VERGİ USUL KANUNU",
+        "resmiGazeteTarih": "2026-10-11T00:00",
+        "resmiGazeteSayi": "33397"
+      },
+      {
+        "entityType": "OZELGE",
+        "text": "Dövize Endeksli Birikimli Hayat Sigortası Ödemelerindeki Gelir Vergisi Matrahının Tespiti",
+        "url": "https://gib.gov.tr/mevzuat/kanun/433/ozelge/39057",
+        "kanunNo": "193",
+        "kanunTitle": "GELİR VERGİSİ KANUNU",
+        "resmiGazeteTarih": "2026-10-09T00:00",
+        "resmiGazeteSayi": ""
+      }
+    ],
+    "totalElements": 2,
+    "totalPages": 1
+  }
+}

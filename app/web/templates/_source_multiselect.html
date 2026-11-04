@@ -1,0 +1,30 @@
+<div class="field field-source">
+  <label id="{{ multiselect_id }}-label">Kaynak</label>
+  <details class="multi-select" data-multi-select>
+    <summary aria-labelledby="{{ multiselect_id }}-label">
+      <span data-selection-label>
+        {% if selected_sources|length == 1 %}
+          {% for source in sources %}{% if source.code in selected_sources %}{{ source.name }}{% endif %}{% endfor %}
+        {% elif selected_sources %}
+          {{ selected_sources|length }} kaynak seçildi
+        {% else %}
+          Tüm kaynaklar
+        {% endif %}
+      </span>
+    </summary>
+    <div class="multi-select-menu">
+      <label class="multi-select-option multi-select-all">
+        <input type="checkbox" data-select-all aria-label="Tüm kaynaklar" {% if not selected_sources %}checked{% endif %}>
+        <span>Tüm kaynaklar</span>
+      </label>
+      <div class="multi-select-options">
+        {% for source in sources %}
+        <label class="multi-select-option">
+          <input type="checkbox" name="source" value="{{ source.code }}" {% if not selected_sources or source.code in selected_sources %}checked {% endif %}aria-label="{{ source.name }}">
+          <span>{{ source.name }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+  </details>
+</div>

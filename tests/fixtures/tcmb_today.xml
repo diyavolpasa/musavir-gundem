@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Tarih_Date Tarih="13.10.2026" Date="10/13/2026" Bulten_No="2026/193">
+  <Currency CrossOrder="0" Kod="USD" CurrencyCode="USD">
+    <Unit>1</Unit>
+    <Isim>ABD DOLARI</Isim>
+    <CurrencyName>US DOLLAR</CurrencyName>
+    <ForexBuying>49.2794</ForexBuying>
+    <ForexSelling>49.3681</ForexSelling>
+    <BanknoteBuying>49.2449</BanknoteBuying>
+    <BanknoteSelling>49.4422</BanknoteSelling>
+  </Currency>
+  <Currency CrossOrder="9" Kod="EUR" CurrencyCode="EUR">
+    <Unit>1</Unit>
+    <Isim>EURO</Isim>
+    <CurrencyName>EURO</CurrencyName>
+    <ForexBuying>57.4930</ForexBuying>
+    <ForexSelling>57.5966</ForexSelling>
+    <BanknoteBuying>57.4527</BanknoteBuying>
+    <BanknoteSelling>57.6830</BanknoteSelling>
+  </Currency>
+  <Currency CrossOrder="10" Kod="GBP" CurrencyCode="GBP">
+    <Unit>1</Unit>
+    <Isim>İNGİLİZ STERLİNİ</Isim>
+    <CurrencyName>POUND STERLING</CurrencyName>
+    <ForexBuying>66.0801</ForexBuying>
+    <ForexSelling>66.4247</ForexSelling>
+    <BanknoteBuying>66.0338</BanknoteBuying>
+    <BanknoteSelling>66.5243</BanknoteSelling>
+  </Currency>
+  <Currency CrossOrder="11" Kod="JPY" CurrencyCode="JPY">
+    <Unit>100</Unit>
+    <Isim>JAPON YENİ</Isim>
+    <CurrencyName>JAPENESE YEN</CurrencyName>
+    <ForexBuying>32.1178</ForexBuying>
+    <ForexSelling>32.3305</ForexSelling>
+    <BanknoteBuying>31.9989</BanknoteBuying>
+    <BanknoteSelling>32.4534</BanknoteSelling>
+  </Currency>
+</Tarih_Date>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Veri Kalitesi · Müşavir Gündem{% endblock %}
+{% block content %}
+<section class="page-heading quality-heading">
+  <div><p class="eyebrow">YÖNETİCİ DENETİMİ</p><h2>Veri Kalitesi</h2><p>Mükerrer kayıtları, şüpheli tarihleri, eksik TBB dosyalarını ve bağlantı sorunlarını topluca inceleyin.</p></div>
+  <form method="post" action="/data-quality/run"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Son bağlantıları da kontrol et</button></form>
+</section>
+
+{% if links_checked %}<section class="scan-notice"><strong>Canlı bağlantı kontrolü tamamlandı.</strong><p>{{ report.checked_link_count }} güvenli bağlantı HTTP durum koduyla denetlendi. 403 gibi bot engelleri bozuk bağlantı sayılmadı.</p></section>{% endif %}
+
+<section class="summary-grid quality-summary">
+  <article><strong>{{ report.document_count }}</strong><span>Toplam kayıt</span></article>
+  <article><strong>{{ report.duplicate_groups }}</strong><span>Olası mükerrer grup</span></article>
+  <article><strong>{{ report.warning_count }}</strong><span>İncelenecek uyarı</span></article>
+  <article><strong>{{ report.error_count }}</strong><span>Kritik bulgu</span></article>
+</section>
+
+{% if unhealthy_sources %}
+<section class="panel quality-source-panel"><div class="panel-heading"><h2>Sağlık uyarısı olan kaynaklar</h2><p>{{ unhealthy_sources|length }} kaynak</p></div><div class="quality-source-list">{% for source in unhealthy_sources %}<a href="/sources"><span class="status status-{{ source.health_state }}">{{ source.health_state|status_label }}</span><strong>{{ source.name }}</strong><small>{{ source.last_error_message or 'Son tarama sonucu incelenmeli' }}</small></a>{% endfor %}</div></section>
+{% endif %}
+
+<section class="panel quality-issues-panel">
+  <div class="panel-heading"><h2>Kalite bulguları</h2><p>Otomatik olarak veri silinmez veya değiştirilmez.</p></div>
+  {% if report.issues %}<div class="quality-issue-list">{% for issue in report.issues %}<article class="quality-issue quality-{{ issue.severity }}"><div><span>{{ issue.kind }}</span><strong>{{ issue.source_name }}</strong></div><h3>{% if issue.url %}<a href="{{ issue.url }}" target="_blank" rel="noopener">{{ issue.title }}</a>{% else %}{{ issue.title }}{% endif %}</h3><p>{{ issue.detail }}</p></article>{% endfor %}</div>{% else %}<div class="empty-state"><strong>Yapısal kalite sorunu bulunamadı.</strong><p>Canlı bağlantıları ayrıca kontrol etmek için üstteki düğmeyi kullanabilirsiniz.</p></div>{% endif %}
+</section>
+{% endblock %}

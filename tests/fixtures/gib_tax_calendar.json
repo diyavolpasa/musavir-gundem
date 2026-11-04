@@ -1,0 +1,30 @@
+{
+  "status": 200,
+  "statusMessage": "Ok",
+  "resultContainer": [
+    {
+      "id": 7947,
+      "title": "Elektronik Defter Beratları",
+      "description": "Aylık Yükleme Tercihinde Bulunmuş Diğer Mükelleflerin Haziran 2026 Dönemine Ait Elektronik Defter Beratlarının Yüklenmesi",
+      "startdate": "2026-07-01T00:00:00",
+      "stopdate": "2026-10-14T00:00:00",
+      "priority": 1,
+      "taxType": "Vergi Usul Kanunu",
+      "periodDescription": "Haziran 2026 Dönemi",
+      "subject": "Berat",
+      "startDateBeforeStopDate": true
+    },
+    {
+      "id": 8024,
+      "title": "Kaynak Kullanımını Destekleme Fonu Bildirim ve Ödemesi",
+      "description": "Eylül 2026 Dönemine Ait Kaynak Kullanımını Destekleme Fonu Kesintisi Bildirimi ve Ödemesi",
+      "startdate": "2026-10-01T00:00:00",
+      "stopdate": "2026-10-15T00:00:00",
+      "priority": 1,
+      "taxType": "Kaynak Kullanımını Destekleme Fonu",
+      "periodDescription": "Eylül 2026 Dönemi",
+      "subject": "Bildirim ve Ödeme",
+      "startDateBeforeStopDate": true
+    }
+  ]
+}

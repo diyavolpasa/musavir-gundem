@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Destekleyici Veriler · Müşavir Gündem{% endblock %}
+{% block content %}
+<section class="page-heading indicator-heading">
+  <div><p class="eyebrow">VERİ MERKEZİ</p><h2>Destekleyici Veriler</h2><p>TBB ve TÜİK raporları ile TCMB kur ve faiz göstergeleri günlük gündemden bağımsız izlenir.</p></div>
+  <div class="indicator-refresh"><span>Anlık verilerin son yenilenmesi: {{ snapshot.fetched_at|tr_datetime }}</span><a class="primary-button" href="/indicators?refresh=true">Anlık verileri yenile</a></div>
+</section>
+
+{% if snapshot.errors %}<section class="indicator-errors" role="alert"><strong>Bazı anlık veriler şu anda alınamadı</strong>{% for error in snapshot.errors %}<p>{{ error }}</p>{% endfor %}</section>{% endif %}
+
+<section class="indicator-section">
+  <div class="section-title"><div><p class="eyebrow">TCMB</p><h3>Gösterge döviz kurları</h3></div><span>{{ snapshot.exchange_date or 'Tarih alınamadı' }}</span></div>
+  <div class="indicator-grid exchange-grid">
+    {% for rate in snapshot.exchange_rates %}<article class="indicator-card"><div class="indicator-code">{{ rate.code }}</div><p>{{ rate.unit }} {{ rate.name }}</p><div class="rate-pair"><div><span>Döviz alış</span><strong>{{ rate.buying }}</strong></div><div><span>Döviz satış</span><strong>{{ rate.selling }}</strong></div></div><a href="{{ rate.url }}" target="_blank" rel="noopener">TCMB kaynağını aç</a></article>{% else %}<p class="empty-state">Kur verisi bulunamadı.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="indicator-grid indicator-main-grid">
+  <article class="indicator-card"><p class="eyebrow">PARA POLİTİKASI</p><h3>Politika faizi</h3>{% if snapshot.policy %}<div class="indicator-big">%{{ snapshot.policy.rate }}</div><p>{{ snapshot.policy.date }} tarihli karar</p><div class="rate-pair compact"><div><span>Borç verme</span><strong>%{{ snapshot.policy.lending }}</strong></div><div><span>Borçlanma</span><strong>%{{ snapshot.policy.borrowing }}</strong></div></div><a href="{{ snapshot.policy.url }}" target="_blank" rel="noopener">Kararı aç</a>{% else %}<p>Veri alınamadı.</p>{% endif %}</article>
+  <article class="indicator-card"><p class="eyebrow">TİCARİ SENETLER</p><h3>Reeskont ve avans</h3>{% if snapshot.rediscount %}<div class="rate-pair"><div><span>Reeskont</span><strong>%{{ snapshot.rediscount.rate }}</strong></div><div><span>Avans</span><strong>%{{ snapshot.rediscount.advance }}</strong></div></div><p>{{ snapshot.rediscount.date }} tarihinden itibaren</p><a href="{{ snapshot.rediscount.url }}" target="_blank" rel="noopener">TCMB tablosunu aç</a>{% else %}<p>Veri alınamadı.</p>{% endif %}</article>
+  <article class="indicator-card"><p class="eyebrow">TÜİK</p><h3>Son TÜFE açıklaması</h3>{% if snapshot.inflation %}<div class="indicator-period">{{ snapshot.inflation.period }}</div><p>{{ snapshot.inflation.title }}</p><p>{{ snapshot.inflation.date|tr_datetime }}</p><a href="{{ snapshot.inflation.url }}" target="_blank" rel="noopener">Bülteni aç</a>{% else %}<p>Güncel TÜFE bülteni bulunamadı.</p>{% endif %}</article>
+</section>
+
+<section class="support-archive-heading"><div><p class="eyebrow">KALICI ARŞİV</p><h2>Rapor ve bülten geçmişi</h2><p>TBB rapor dönemleri yayın günü değildir; raporun ait olduğu dönemin son gününü gösterir.</p></div></section>
+
+<section class="filter-panel support-filter">
+  <form method="get" action="/indicators">
+    <div class="field support-query"><label for="support-query">Raporlarda ara</label><input id="support-query" type="search" name="q" value="{{ query }}" placeholder="Örn. tüketici kredileri"></div>
+    <div class="field"><label for="support-from">Dönem başlangıcı</label><input id="support-from" type="date" name="date_from" value="{{ date_from or '' }}"></div>
+    <div class="field"><label for="support-to">Dönem bitişi</label><input id="support-to" type="date" name="date_to" value="{{ date_to or '' }}"></div>
+    <div class="field"><label for="support-source">Kaynak</label><select id="support-source" name="source"><option value="">Tüm destek verileri</option><option value="tbb_istatistik" {% if selected_source == 'tbb_istatistik' %}selected{% endif %}>TBB</option><option value="tuik_bulten" {% if selected_source == 'tuik_bulten' %}selected{% endif %}>TÜİK</option><option value="tcmb_faiz" {% if selected_source == 'tcmb_faiz' %}selected{% endif %}>TCMB faiz</option></select></div>
+    <div class="field"><label for="support-type">Rapor türü</label><select id="support-type" name="report_type"><option value="">Tüm rapor türleri</option>{% for type in report_types %}<option value="{{ type }}" {% if selected_report_type == type %}selected{% endif %}>{{ type }}</option>{% endfor %}</select></div>
+    <button type="submit">Filtrele</button><a class="button-secondary" href="/indicators">Temizle</a>
+  </form>
+  {% if filter_error %}<p class="form-error">{{ filter_error }}</p>{% endif %}
+</section>
+
+<section class="summary-grid summary-grid-3 support-summary">
+  <article><strong>{{ reports|length }}</strong><span>Gösterilen kayıt</span></article><article><strong>{{ source_counts.get('tbb_istatistik', 0) }}</strong><span>TBB raporu</span></article><article><strong>{{ source_counts.get('tuik_bulten', 0) }}</strong><span>TÜİK bülteni</span></article>
+</section>
+
+<section class="support-report-list">
+  {% for document, source in reports %}{% set metadata = document.item_metadata or {} %}
+  <article class="support-report-card">
+    <img class="source-logo" src="{{ source_logo(source.code) }}" alt="{{ source.name }} logosu">
+    <div class="support-report-body">
+      <div class="support-report-meta"><span>{{ source.name }}</span><span>{{ metadata.get('report_type', 'İstatistik bülteni') }}</span><time>{{ metadata.get('period', '') or document.published_at|tr_datetime }}</time></div>
+      <h3><a href="{{ document.url }}" target="_blank" rel="noopener">{{ document.title }}</a></h3>
+      {% if document.summary_one_line %}<p>{{ document.summary_one_line }}</p>{% endif %}
+      {% if metadata.get('attachments') or metadata.get('data_links') %}<div class="report-downloads"><strong>Rapor içeriği:</strong>{% for attachment in metadata.get('attachments', []) %}<a href="{{ attachment.get('url') }}" target="_blank" rel="noopener">{{ attachment.get('format', 'Dosya') }} indir</a>{% endfor %}{% for data_link in metadata.get('data_links', []) %}<a href="{{ data_link.get('url') }}" target="_blank" rel="noopener">Veri tablosunu aç</a>{% endfor %}</div>{% elif source.code == 'tbb_istatistik' %}<div class="report-downloads muted">Dosya bağlantıları bir sonraki ayrıntılı taramada eklenecek.</div>{% endif %}
+    </div>
+  </article>
+  {% else %}<div class="empty-state"><strong>Bu filtreye uygun destekleyici veri bulunamadı.</strong><p>Arama kelimesini veya dönem aralığını değiştirin.</p></div>{% endfor %}
+</section>
+{% endblock %}

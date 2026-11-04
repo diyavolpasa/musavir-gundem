@@ -1,0 +1,57 @@
+name: Windows sürümü yayımla
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Kaynak kodunu al
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 hazırla
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Bağımlılıkları kur
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Cloudflare bileşenini hazırla
+        shell: pwsh
+        run: |
+          $targetDirectory = Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Links"
+          New-Item -ItemType Directory -Force -Path $targetDirectory | Out-Null
+          Invoke-WebRequest `
+            -Uri "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe" `
+            -OutFile (Join-Path $targetDirectory "cloudflared.exe")
+
+      - name: Kod kalitesi ve testler
+        shell: pwsh
+        run: |
+          python -m ruff check app tests
+          python -m pytest -q
+
+      - name: Windows kurulumunu oluştur
+        shell: pwsh
+        run: .\packaging\build-installer.ps1 -OutputDirectory "$PWD\outputs"
+
+      - name: GitHub Release oluştur
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            outputs/MusavirGundem-Kurulum.exe
+            outputs/MusavirGundem-Kurulum.exe.sha256

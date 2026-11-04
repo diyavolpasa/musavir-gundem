@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Mali Takvim · Müşavir Gündem{% endblock %}
+{% block content %}
+  <section class="page-heading financial-calendar-heading">
+    <div>
+      <p class="section-kicker">YILLIK YÜKÜMLÜLÜK PLANI</p>
+      <h2>Mali Takvim {{ selected_year }}</h2>
+      <p>GİB'in resmî takvimindeki beyan, ödeme, bildirim ve e-Defter süreçleri</p>
+    </div>
+    <a class="button-secondary" href="/publication-calendar">TÜİK yayın takvimi</a>
+  </section>
+
+  <section class="summary-grid calendar-summary-grid">
+    <article><strong>{{ year_event_count }}</strong><span>Yıllık yükümlülük</span></article>
+    <article><strong>{{ active_count }}</strong><span>Devam eden süreç</span></article>
+    <article><strong>{{ next_week_count }}</strong><span>7 gün içinde son tarih</span></article>
+    <article><strong>{{ event_count }}</strong><span>Filtrelenen kayıt</span></article>
+  </section>
+
+  <section class="visual-calendar" aria-label="Aylık mali takvim">
+    <div class="visual-calendar-heading">
+      <a href="{{ previous_month_url }}" aria-label="Önceki ay">‹</a>
+      <div><strong>{{ months[display_month] }} {{ display_year }}</strong><span>İncelemek için bir güne tıklayın</span></div>
+      <a href="{{ next_month_url }}" aria-label="Sonraki ay">›</a>
+    </div>
+    <div class="visual-calendar-weekdays" aria-hidden="true">
+      {% for label in ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'] %}<span>{{ label }}</span>{% endfor %}
+    </div>
+    <div class="visual-calendar-grid">
+      {% for item in calendar_days %}
+        {% if item %}
+          <a href="{{ item.url }}" class="calendar-day{% if item.is_today %} is-today{% endif %}{% if item.is_selected %} is-selected{% endif %}">
+            <strong>{{ item.day }}</strong>
+            <span class="calendar-day-counts">
+              {% if item.due_count %}<b>{{ item.due_count }} son gün</b>{% endif %}
+              {% if item.ongoing_count %}<small>{{ item.ongoing_count }} devam</small>{% endif %}
+            </span>
+          </a>
+        {% else %}<span class="calendar-day calendar-day-empty"></span>{% endif %}
+      {% endfor %}
+    </div>
+    <div class="calendar-legend"><span><i class="legend-deadline"></i>Son tarih</span><span><i class="legend-active"></i>Devam eden süreç</span></div>
+  </section>
+
+  <section class="financial-calendar-filter">
+    <form method="get" action="/calendar">
+      <div class="field">
+        <label for="calendar-year">Yıl</label>
+        <input id="calendar-year" type="number" name="year" min="2020" max="2100" value="{{ selected_year }}">
+      </div>
+      <div class="field">
+        <label for="calendar-month">Son tarih ayı</label>
+        <select id="calendar-month" name="month">
+          <option value="">Tüm aylar</option>
+          {% for month_number in range(1, 13) %}
+            <option value="{{ month_number }}" {% if selected_month == month_number %}selected{% endif %}>{{ months[month_number] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="calendar-status">Durum</label>
+        <select id="calendar-status" name="status">
+          <option value="open" {% if selected_status == 'open' %}selected{% endif %}>Açık ve yaklaşan</option>
+          <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Devam eden</option>
+          <option value="upcoming" {% if selected_status == 'upcoming' %}selected{% endif %}>Henüz başlamayan</option>
+          <option value="expired" {% if selected_status == 'expired' %}selected{% endif %}>Süresi geçen</option>
+          <option value="all" {% if selected_status == 'all' %}selected{% endif %}>Tüm yıl</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="calendar-tax-type">Vergi / yükümlülük türü</label>
+        <select id="calendar-tax-type" name="tax_type">
+          <option value="">Tüm türler</option>
+          {% for item in tax_types %}
+            <option value="{{ item }}" {% if selected_tax_type == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field calendar-query-field">
+        <label for="calendar-query">Ara</label>
+        <input id="calendar-query" type="search" name="query" value="{{ query }}" placeholder="KDV, e-Defter, muhtasar…">
+      </div>
+      <button type="submit">Göster</button>
+      <a class="button-secondary" href="/calendar?year={{ selected_year }}">Temizle</a>
+    </form>
+    <p class="calendar-source-note">
+      Tarihler GİB Vergi Takvimi'nden her gün yenilenir. Erteleme ve mevzuat değişikliklerinde
+      kayıt ayrıntısındaki resmî bağlantı esas alınmalıdır.
+    </p>
+  </section>
+
+  {% if day_error %}<p class="form-error">{{ day_error }}</p>{% endif %}
+  {% if selected_day %}
+    <section class="selected-calendar-day">
+      <div><span>SEÇİLEN GÜN</span><strong>{{ selected_day.strftime('%d.%m.%Y') }}</strong></div>
+      <p>Önce o gün son süresi dolanlar, ardından devam eden ve yaklaşan süreçler gösteriliyor.</p>
+      <a class="button-secondary compact" href="/calendar?year={{ selected_year }}&month={{ selected_month }}">Gün seçimini kaldır</a>
+    </section>
+  {% endif %}
+
+  {% if month_groups %}
+    <div class="financial-calendar-months">
+      {% for group in month_groups %}
+        <section class="calendar-month-section" id="ay-{{ group.number }}">
+          <div class="calendar-month-heading">
+            <div>{% if group.kind == 'month' %}<span>{{ '%02d'|format(group.number) }}</span>{% endif %}<h3>{{ group.name }}</h3></div>
+            <strong>{{ group.events|length }} kayıt</strong>
+          </div>
+          <div class="calendar-event-list">
+            {% for event in group.events %}
+              <article class="calendar-event calendar-event-{{ event.status }}">
+                <div class="calendar-deadline">
+                  <span>SON GÜN</span>
+                  <strong>{{ event.deadline.strftime('%d') }}</strong>
+                  <small>{{ months[event.deadline.month][:3] }}</small>
+                </div>
+                <div class="calendar-event-body">
+                  <div class="calendar-event-badges">
+                    {% if selected_day and event.selected_relation == 'deadline' %}<span class="calendar-state state-urgent">Seçilen gün son tarih</span>
+                    {% elif selected_day and event.selected_relation == 'active' %}<span class="calendar-state state-active">Seçilen gün devam ediyor</span>
+                    {% elif selected_day and event.selected_relation == 'upcoming' %}<span class="calendar-state state-upcoming">Daha sonra başlayacak</span>
+                    {% elif event.status == 'active' %}
+                      {% if event.days_left == 0 %}<span class="calendar-state state-urgent">Son gün</span>
+                      {% elif event.days_left <= 3 %}<span class="calendar-state state-warning">{{ event.days_left }} gün kaldı</span>
+                      {% else %}<span class="calendar-state state-active">Devam ediyor</span>{% endif %}
+                    {% elif event.status == 'upcoming' %}<span class="calendar-state state-upcoming">Henüz başlamadı</span>
+                    {% else %}<span class="calendar-state state-expired">Süresi geçti</span>{% endif %}
+                    {% if event.subject %}<span class="calendar-tag">{{ event.subject }}</span>{% endif %}
+                    {% if event.tax_type %}<span class="calendar-tag">{{ event.tax_type }}</span>{% endif %}
+                  </div>
+                  <h3><a href="{{ event.document.url }}" target="_blank" rel="noreferrer">{{ event.document.title }}</a></h3>
+                  {% if event.document.summary_one_line %}<p>{{ event.document.summary_one_line }}</p>{% endif %}
+                  <div class="calendar-event-details">
+                    <span><b>Süreç:</b> {{ event.start.strftime('%d.%m.%Y') }} – {{ event.deadline.strftime('%d.%m.%Y') }}</span>
+                    {% if event.period %}<span><b>Dönem:</b> {{ event.period }}</span>{% endif %}
+                  </div>
+                  {% if event.status == 'active' %}
+                    <div class="calendar-progress" aria-label="Süreç ilerlemesi"><i style="width: {{ event.progress }}%"></i></div>
+                  {% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="panel empty-state">
+      <strong>Bu filtrelere uygun mali takvim kaydı bulunamadı.</strong>
+      <p>Filtreyi temizleyebilir veya Kaynaklar ekranından GİB Vergi Takvimi'ni yeniden taratabilirsiniz.</p>
+    </section>
+  {% endif %}
+{% endblock %}

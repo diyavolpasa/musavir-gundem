@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 68" role="img" aria-label="Türkiye Büyük Millet Meclisi">
+  <rect width="196" height="68" rx="8" fill="#fff"/>
+  <circle cx="31" cy="34" r="25" fill="#c8102e"/>
+  <path d="M17 42h28M20 38h22M23 25h16l4 13H19zM31 19v6" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"/>
+  <g fill="#171b18" font-family="Arial, sans-serif" font-weight="700">
+    <text x="65" y="28" font-size="11">TÜRKİYE BÜYÜK</text>
+    <text x="65" y="49" font-size="18" fill="#c8102e">MİLLET MECLİSİ</text>
+  </g>
+</svg>

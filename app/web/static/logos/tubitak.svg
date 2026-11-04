@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 68" role="img" aria-label="TÜBİTAK">
+  <rect width="196" height="68" rx="8" fill="#fff"/>
+  <circle cx="31" cy="34" r="25" fill="#b51f2e"/>
+  <path d="M18 34h26M31 21v26M23 26l16 16M39 26L23 42" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.5"/>
+  <g fill="#171b18" font-family="Arial, sans-serif" font-weight="700">
+    <text x="65" y="28" font-size="11">TÜRKİYE BİLİMSEL VE</text>
+    <text x="65" y="50" font-size="22" fill="#b51f2e">TÜBİTAK</text>
+  </g>
+</svg>

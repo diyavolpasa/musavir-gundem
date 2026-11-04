@@ -1,0 +1,27 @@
+{
+  "draw": 1,
+  "recordsTotal": 3,
+  "recordsFiltered": 3,
+  "data": [
+    {
+      "mevzuatNo": "7595",
+      "mevAdi": "MİLLÎ DAYANIŞMA VE TOPLUMSAL BÜTÜNLEŞMENİN GÜÇLENDİRİLMESİNE DAİR KANUN",
+      "kabulTarih": "10.08.2026",
+      "resmiGazeteTarihi": "18.08.2026",
+      "resmiGazeteSayisi": "33344",
+      "mevzuatTertip": "5",
+      "tur": 1,
+      "url": "mevzuat?MevzuatNo=7595&MevzuatTur=1&MevzuatTertip=5"
+    },
+    {
+      "mevzuatNo": "7589",
+      "mevAdi": "YARGININ ETKİN VE VERİMLİ İŞLEMESİNE YÖNELİK BAZI KANUNLARDA DEĞİŞİKLİK YAPILMASINA DAİR KANUN",
+      "kabulTarih": "16.07.2026",
+      "resmiGazeteTarihi": "31/07/2026",
+      "resmiGazeteSayisi": "33326",
+      "mevzuatTertip": "5",
+      "tur": 1,
+      "url": "mevzuat?MevzuatNo=7589&MevzuatTur=1&MevzuatTertip=5"
+    }
+  ]
+}

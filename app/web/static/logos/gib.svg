@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 68" role="img" aria-label="Gelir İdaresi Başkanlığı">
+  <rect width="196" height="68" rx="8" fill="#fff"/>
+  <g fill="#e30613">
+    <path d="M39.6 1.3C26.5 9 18.1 23.2 18.1 39.3c0 8.2 2.2 15.9 6 22.5H5.5A54.3 54.3 0 0 1 39.6 1.3Z"/>
+    <path d="M23.2 24.1h22.8l-7.6 37.7h-14l6-30.4h-8.7l1.5-7.3Z"/>
+    <ellipse cx="41.2" cy="13.8" rx="6.2" ry="9.5" transform="rotate(27 41.2 13.8)"/>
+  </g>
+  <g fill="#171b18" font-family="Arial, sans-serif" font-weight="700">
+    <text x="52" y="31" font-size="17" letter-spacing="1">GELİR İDARESİ</text>
+    <text x="52" y="52" font-size="17" letter-spacing="1">BAŞKANLIĞI</text>
+  </g>
+</svg>
+

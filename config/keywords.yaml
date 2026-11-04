@@ -1,0 +1,31 @@
+categories:
+  kdv:
+    weight: 20
+    terms: [kdv, katma değer vergisi, kdv tevkifatı]
+  gelir-kurumlar:
+    weight: 18
+    terms: [gelir vergisi, kurumlar vergisi, geçici vergi, stopaj, muhtasar]
+  vergi:
+    weight: 16
+    terms: [vergi, ötv, damga vergisi, harç, beyanname, mükellef, yapılandırma]
+  e-donusum:
+    weight: 18
+    terms: [e-fatura, e-arşiv, e-defter, e-belge, e-beyanname, dijital vergi]
+  sgk-calisma:
+    weight: 17
+    terms: [sgk, sosyal güvenlik, sigorta primi, asgari ücret, işveren, istihdam]
+  muhasebe-denetim:
+    weight: 16
+    terms: [muhasebe, mali müşavir, smmm, ymm, tfrs, bobi frs, bağımsız denetim]
+  tesvik-destek:
+    weight: 14
+    terms: [teşvik, destek programı, hibe, yatırım teşvik, kosgeb, tübitak]
+  uyum:
+    weight: 16
+    terms: [masak, kvkk, kara para, şüpheli işlem, kişisel veri, uyum]
+  ekonomi:
+    weight: 10
+    terms: [enflasyon, tüfe, üfe, faiz, döviz, kur, bütçe, büyüme]
+  mevzuat:
+    weight: 14
+    terms: [tebliğ, yönetmelik, kanun, genelge, cumhurbaşkanı kararı, resmi gazete]

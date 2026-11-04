@@ -1,0 +1,29 @@
+[
+  {
+    "did": "yatirimlarda-devlet-yardimlari-tutar-guncellemesi",
+    "type": 2,
+    "fileName": "files/docs/announcement/yatirim-tesvik.pdf",
+    "pageContent": null,
+    "date": "02.01.2026",
+    "text": "Yatırımlarda Devlet Yardımları Hakkında Karar'da Yer Alan Tutarların Güncellenmesi"
+  },
+  {
+    "did": "kredilerin-geri-odemesi",
+    "type": 1,
+    "fileName": "-",
+    "pageContent": {
+      "title": "Kredilerin Geri Ödemesi",
+      "body": "<p>Yatırım teşvik belgeleri kapsamında kullanılan kredilerin geri ödeme koşulları güncellendi.</p>"
+    },
+    "date": "08.04.2020",
+    "text": "Kredilerin Geri Ödemesi Hakkında"
+  },
+  {
+    "did": null,
+    "type": 0,
+    "fileName": "-",
+    "pageContent": null,
+    "date": "01.09.2019",
+    "text": "Sektörel İstatistikler"
+  }
+]

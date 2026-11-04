@@ -1,0 +1,50 @@
+{
+  "yayindaOlanlarList": [
+    {
+      "sorumluKisaAd": "TÜİK",
+      "sorumluKurum": "Türkiye İstatistik Kurumu",
+      "link": "https://data.tuik.gov.tr/Bulten/Index?p=ornek",
+      "dilId": 1,
+      "gTarih": "2026-10-14T10:00:00",
+      "donemi": "Eylül 2026",
+      "birimi": "TARIMSAL FİYAT İSTATİSTİKLERİ GRUP BAŞKANLIĞI",
+      "adi": "Tarım Ürünleri Üretici Fiyat Endeksi",
+      "id": 57972
+    }
+  ],
+  "yayindaOlmayanlarList": [
+    {
+      "sorumluKisaAd": "TÜİK",
+      "sorumluKurum": "Türkiye İstatistik Kurumu",
+      "link": null,
+      "dilId": 1,
+      "gTarih": "2026-10-15T10:00:00",
+      "donemi": "Ağustos 2026",
+      "birimi": "İŞGÜCÜ GİRDİ GÖSTERGELERİ GRUP BAŞKANLIĞI",
+      "adi": "Ücretli Çalışan İstatistikleri",
+      "id": 0
+    },
+    {
+      "sorumluKisaAd": "TÜİK",
+      "sorumluKurum": "Türkiye İstatistik Kurumu",
+      "link": null,
+      "dilId": 1,
+      "gTarih": "2027-03-01T10:00:00",
+      "donemi": "Ocak 2027",
+      "birimi": "ÖRNEK GRUP",
+      "adi": "Ufuk Dışı Bülten",
+      "id": 0
+    },
+    {
+      "sorumluKisaAd": "TCMB",
+      "sorumluKurum": "Türkiye Cumhuriyet Merkez Bankası",
+      "link": "https://www.tcmb.gov.tr/",
+      "dilId": 1,
+      "gTarih": "2026-10-15T15:30:00",
+      "donemi": "15-10-2026",
+      "birimi": null,
+      "adi": "Gösterge Niteliğindeki Merkez Bankası Kurları",
+      "id": 1
+    }
+  ]
+}

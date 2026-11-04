@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Tüm Kayıtlar · Müşavir Gündem{% endblock %}
+{% block content %}
+  <section class="page-heading">
+    <div><p class="section-kicker">ARŞİV</p><h2>Tüm Kayıtlar</h2><p>Tarih ve kaynak bazında geçmiş gündemi inceleyin.</p></div>
+  </section>
+
+  <section class="filter-panel event-filter-panel">
+    <form id="archive-filter" method="get" action="/items">
+      <input type="hidden" name="hide_calendars" value="true" data-calendar-filter {% if not hide_calendars %}disabled{% endif %}>
+      <div class="field"><label for="date-from">Başlangıç</label><input id="date-from" type="date" name="date_from" value="{{ date_from or '' }}"></div>
+      <div class="field"><label for="date-to">Bitiş</label><input id="date-to" type="date" name="date_to" value="{{ date_to or '' }}"></div>
+      {% set multiselect_id = 'archive-sources' %}
+      {% include "_source_multiselect.html" %}
+      <div class="field"><label for="archive-event-status">İş akışı</label><select id="archive-event-status" name="event_status"><option value="all" {% if selected_event_status == 'all' %}selected{% endif %}>Tüm durumlar</option><option value="new" {% if selected_event_status == 'new' %}selected{% endif %}>Yeni</option><option value="seen" {% if selected_event_status == 'seen' %}selected{% endif %}>Görüldü</option><option value="important" {% if selected_event_status == 'important' %}selected{% endif %}>Önemli</option><option value="skipped" {% if selected_event_status == 'skipped' %}selected{% endif %}>Atlandı</option></select></div>
+      <button type="submit">Filtrele</button>
+      <a class="button-secondary" href="/items?clear=1">Temizle</a>
+    </form>
+    <div class="quick-filters">
+      <span>Hızlı seçim:</span>
+      <a href="/items?date_from={{ today }}&date_to={{ today }}{% if hide_calendars %}&hide_calendars=true{% endif %}{% if selected_event_status != 'all' %}&event_status={{ selected_event_status }}{% endif %}">Bugün</a>
+      <a href="/items?date_from={{ week_ago }}&date_to={{ today }}{% if hide_calendars %}&hide_calendars=true{% endif %}{% if selected_event_status != 'all' %}&event_status={{ selected_event_status }}{% endif %}">Son 7 gün</a>
+      <a href="/items?date_from={{ month_ago }}&date_to={{ today }}{% if hide_calendars %}&hide_calendars=true{% endif %}{% if selected_event_status != 'all' %}&event_status={{ selected_event_status }}{% endif %}">Son 30 gün</a>
+      <button type="button" class="quick-filter-toggle{% if hide_calendars %} active{% endif %}" data-calendar-toggle data-form-id="archive-filter">
+        {% if hide_calendars %}Takvimleri göster{% else %}Takvimleri kapat{% endif %}
+      </button>
+    </div>
+    {% if filter_error %}<p class="form-error">{{ filter_error }}</p>{% endif %}
+  </section>
+
+  {% include "_saved_filters.html" %}
+
+  <section class="panel">
+    <div class="panel-heading"><h2>Olaylar</h2><div class="panel-actions"><p>{{ event_cards|length }} olay · {{ documents|length }} kaynak kaydı</p><a class="button-secondary compact" href="/exports/documents.csv?scope=items{% if request.url.query %}&{{ request.url.query }}{% endif %}">CSV indir</a><a class="button-secondary compact" href="/exports/documents.xlsx?scope=items{% if request.url.query %}&{{ request.url.query }}{% endif %}">Excel indir</a></div></div>
+    {% include "_documents.html" %}
+  </section>
+{% endblock %}
+

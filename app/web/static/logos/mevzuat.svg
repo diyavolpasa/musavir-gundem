@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 68" role="img" aria-label="Mevzuat Bilgi Sistemi">
+  <rect width="196" height="68" rx="8" fill="#fff"/>
+  <rect x="5" y="5" width="48" height="58" rx="6" fill="#9d1d2b"/>
+  <path d="M19 18h20a5 5 0 0 1 5 5v28H22a5 5 0 0 1-5-5V20a2 2 0 0 1 2-2Z" fill="#fff"/>
+  <path d="M25 26h13M25 33h13M25 40h9" fill="none" stroke="#9d1d2b" stroke-linecap="round" stroke-width="2.6"/>
+  <g fill="#171b18" font-family="Arial, sans-serif" font-weight="700">
+    <text x="63" y="29" font-size="12" letter-spacing="1.2">T.C.</text>
+    <text x="63" y="48" font-size="15" letter-spacing=".4">MEVZUAT</text>
+  </g>
+</svg>

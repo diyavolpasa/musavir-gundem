@@ -1,0 +1,14 @@
+source_priority:
+  P1: 40
+  P2: 25
+  P3: 10
+topic_relevance_max: 20
+trend_signal_max: 15
+urgency:
+  within_7_days: 15
+  within_30_days: 8
+confirmation_per_extra_source: 5
+confirmation_max: 10
+thresholds:
+  urgent: 70
+  important: 40

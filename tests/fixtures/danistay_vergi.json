@@ -1,0 +1,27 @@
+{
+  "data": {
+    "data": [
+      {
+        "id": "abc-123",
+        "index": 1,
+        "arananKelime": "\"vergi usul kanunu\"",
+        "daireKurul": "Vergi Dava Daireleri Kurulu",
+        "esasNo": "2025/412",
+        "kararNo": "2026/87",
+        "kararTarihi": "12.03.2026"
+      },
+      {
+        "id": "def-456",
+        "index": 2,
+        "arananKelime": "\"katma değer vergisi\"",
+        "daireKurul": "Dokuzuncu Daire",
+        "esasNo": "2024/101",
+        "kararNo": "2026/44",
+        "kararTarihi": "10.02.2026"
+      }
+    ],
+    "recordsTotal": 2,
+    "recordsFiltered": 2
+  },
+  "metadata": {"FMTY": "SUCCESS"}
+}

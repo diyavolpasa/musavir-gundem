@@ -1,0 +1,616 @@
+MALİ GÜNDEM TAKİP MERKEZİ
+KULLANIM REHBERİ
+====================================
+
+Bu belge uygulamayı kullanacak kişiler için hazırlanmıştır. Teknik kurulum
+ayrıntıları ana README.md dosyasındadır. Bu rehber; arayüzün kullanımı, filtreler,
+kaynak sağlığı ve uygulamada izlenen veri kaynaklarının kapsamını açıklar.
+
+
+1. UYGULAMANIN AMACI
+--------------------
+
+Müşavir Gündem; mali müşavirlerin ve ilgili ekiplerin takip ettiği resmî kurum
+duyurularını, mevzuat güncellemelerini, vergi/SGK takvimlerini, ekonomik verileri
+ve meslek örgütü yayınlarını tek ekranda toplar.
+
+Uygulama çoğunlukla kaydın başlığını, yayın tarihini, kısa açıklamasını ve resmî
+bağlantısını saklar. Bir kayıt başlığına tıklandığında içerik yeni sekmede ilgili
+kurumun resmî sayfasında açılır. Hukuki veya mali değerlendirmede her zaman
+resmî sayfadaki tam metin esas alınmalıdır.
+
+"Yayın tarihi", kaynağın kayıt için bildirdiği tarihtir. "Toplanma zamanı" ise
+uygulamanın kaydı ne zaman gördüğüdür. Bugün ve tarih filtreleri yayın tarihini
+kullanır.
+
+
+2. UYGULAMAYI AÇMA VE GİRİŞ
+---------------------------
+
+Kurulum için size verilen MusavirGundem-Kurulum.exe dosyasını bir kez açın.
+Python veya başka bir yardımcı program kurmanız gerekmez. Kurulum sırasında
+masaüstü kısayolu isteyip istemediğiniz sorulur.
+
+İlk kullanımda tarayıcıda yönetici hesabı oluşturma ekranı açılır. Bu ekran
+yalnızca uygulamanın çalıştığı bilgisayardan kullanılabilir. Kullanıcı adını,
+görünen adı ve en az 8 karakterli parolayı kaydedin. Bu tamamlanmadan dış
+bağlantı güvenlik nedeniyle açılmaz.
+
+Sonraki kullanımlarda:
+
+1) Masaüstündeki veya Başlat menüsündeki Müşavir Gündem kısayolunu açın.
+2) Siyah başlatıcı penceresini uygulamayı kullandığınız sürece kapatmayın.
+3) Tarayıcı otomatik açılır ve güncel dış bağlantı panoya kopyalanır.
+4) Size verilen kullanıcı adı ve şifreyle giriş yapın.
+
+Yerel bilgisayarda uygulamaya http://127.0.0.1:8765 adresinden ulaşılabilir.
+trycloudflare.com ile biten dış adres her yeniden başlatmada değişebilir. Eski
+bağlantı çalışmıyorsa başlatıcı penceresinde yazan veya panoya kopyalanan güncel
+adresi kullanın.
+
+Başlatıcı penceresinde ENTER tuşuna basmak uygulamanın bu başlatma sırasında
+açtığı işlemleri durdurur.
+
+Kullanıcı rolleri:
+
+- Yönetici: Bütün sayfaları görür, kaynak hatalarının ayrıntılarını inceleyebilir
+  ve "Tüm kaynakları tara" işlemini başlatabilir.
+- Salt okunur kullanıcı: Kayıtları, takvimi ve kaynak durumlarını görebilir;
+  manuel genel tarama başlatamaz. Kendi kayıtlı filtrelerini oluşturabilir.
+
+
+3. ÜST MENÜ VE SAYFALAR
+-----------------------
+
+BUGÜN
+
+İstanbul saatine göre bugün yayımlanan kayıtları gösterir.
+
+- Kaynak menüsünü açarak bir veya birden fazla kaynak seçebilirsiniz.
+- "Tüm kaynaklar" kutusu bütün kaynakları tek tıklamayla açar veya kapatır.
+- Seçimin ardından "Uygula" düğmesine basın.
+- "Takvimleri kapat" seçeneği, geleceğe dönük takvim/yayın planı üreten veri
+  kaynaklarını günlük akıştan çıkarır. Tekrar basıldığında takvimler gösterilir.
+- Üstte bugünkü kayıt, aktif kaynak ve açık uyarı sayıları görünür.
+- Aynı gelişmeye ait farklı kaynak kayıtları tek olay kartında birleştirilir.
+- Olaylar 0–100 önem puanına göre sıralanır. Puanın üzerine gelindiğinde kaynak,
+  konu, trend, aciliyet ve teyit bileşenleri görülebilir.
+- Birden fazla kayıt bulunan kartta "Bağlı kayıtları göster" seçeneğiyle bütün
+  kaynak bağlantıları açılabilir.
+- Kaydın başlığına tıklamak resmî içeriği yeni sekmede açar.
+
+TÜM KAYITLAR
+
+Geçmiş kayıtları tarih ve kaynak bazında aramak için kullanılır.
+
+- Başlangıç ve bitiş alanları birlikte veya ayrı ayrı kullanılabilir.
+- Hızlı seçimler: Bugün, Son 7 gün ve Son 30 gün.
+- Kaynak alanında birden fazla kaynak aynı anda seçilebilir.
+- "Takvimleri kapat" takvim niteliğindeki kayıtları sonuçtan çıkarır.
+- "Filtrele" seçimi uygular, "Temizle" bütün filtreleri kaldırır.
+- Bir sorguda en fazla 250 kayıt gösterilir. Daha dar tarih/kaynak seçimi daha
+  kolay inceleme sağlar.
+- Sonuçlar ham kayıt yığını yerine birleştirilmiş olaylar olarak ve önem puanına
+  göre gösterilir; üst bilgi olay ve kaynak kaydı sayılarını ayrı ayrı belirtir.
+- "CSV indir" ve "Excel indir" düğmeleri o anda uygulanan filtreyle en fazla
+  10.000 kaydı indirir. Excel dosyasında başlık satırı sabittir ve filtrelenebilir.
+
+ARAMA
+
+Bütün normal veri kaynaklarında bir konuyu geçmişe dönük bulmak için kullanılır.
+
+- Yazılan kelime veya ifade, kayıt başlığı ve kısa açıklamasında aranır.
+- Başlangıç/bitiş tarihi ve birden fazla kaynak seçimi isteğe bağlıdır.
+- Büyük/küçük harf ve Türkçe I/İ farkları aramayı etkilemez.
+- Sonuçlar yayın tarihine göre en yeniden eskiye sıralanır.
+- Eşleşme sayısı gösterilir; ekranda en yeni 250 eşleşme listelenir.
+- Sonuçlar CSV veya Excel olarak indirildiğinde arama kelimesi, tarih ve kaynak
+  seçimleri aynen korunur.
+- Google Trends geçmişi kendi bağımsız sekmesindeki arama alanından aranır.
+
+VERİ MERKEZİ
+
+Günlük gündemden bağımsız ekonomik değer ve istatistik arşivini tek ekranda
+gösterir:
+
+- TCMB USD, EUR ve GBP gösterge döviz alış/satış kurları,
+- politika faizi ile gecelik borç verme/borçlanma oranları,
+- reeskont ve avans faiz oranları,
+- TÜİK'in yayımladığı son TÜFE bülteni.
+- TÜİK haber bültenleri ile son bir yıllık TBB bankacılık raporları.
+
+Veriler 30 dakika önbellekte tutulur. "Şimdi yenile" bağlantısı resmî kaynakları
+hemen yeniden sorgular. Bir kaynak geçici olarak çalışmazsa diğer kartlar
+gösterilmeye devam eder ve sorun ekranın üstünde açıklanır.
+
+Günlük döviz değerleri uzun vadeli kayıt havuzuna eklenmez. TÜİK bültenleri,
+TCMB faiz kayıtları ve TBB raporları Veri Merkezi arşivinde tutulur; Bugün ve
+Tüm Kayıtlar gündemini kalabalıklaştırmaz. Arşivde kelime, dönem, kurum ve TBB
+rapor türü seçilebilir. TBB kartlarındaki PDF, DOC veya Excel bağlantıları raporun
+resmî dosyasını açar. TBB tarihi gerçek yayın günü değil rapor döneminin sonudur.
+
+VERİ KALİTESİ (YALNIZCA YÖNETİCİ)
+
+Olası mükerrer kayıtları, eksik/şüpheli tarihleri, geçersiz bağlantıları ve TBB
+raporlarının eksik dosya bilgisini tek ekranda gösterir. "Son bağlantıları da
+kontrol et" düğmesi en yeni resmî bağlantılardan dengeli bir örneklemi canlı
+olarak denetler. Bot engeli olan HTTP 403 yanıtları bozuk kabul edilmez. Denetim
+hiçbir kaydı kendiliğinden silmez veya değiştirmez.
+
+GOOGLE TRENDS
+
+Google Trends'in Türkiye için "İş ve Finans" kategorisini ayrı bir ekranda
+gösterir. Bu bölüm Bugün ve Tüm Kayıtlar akışından tamamen bağımsızdır; normal
+kaynak seçimine, kaynak kartlarına ve gündem sayacılarına dahil olmaz.
+
+- Filtre yokken en son başarılı taramanın trendleri gösterilir; yeni başlayan
+  trendler listenin üstünde yer alır.
+- Her otomatik veya manuel tarama ayrı bir anlık görüntü olarak saklanır. Yeni
+  tarama eski kayıtları silmez; uygulama kapanıp açılsa da geçmiş korunur.
+- Kelime alanı trend adıyla birlikte ilgili aramaları da bütün geçmişte arar.
+  Örneğin "banka" yazıldığında bu kelimeyle eşleşen geçmiş gözlemler döner.
+- Başlangıç ve bitiş alanları, trendin internette başlama tarihini değil,
+  uygulamanın o görüntüyü kaydettiği tarihi filtreler.
+- Son listedeki trend sayısı, eşleşen geçmiş kayıt sayısı, sonuç bulunan gün
+  sayısı ve en yüksek arama hacmi özet kartlarında gösterilir.
+- "Şimdi güncelle" düğmesi yalnızca yöneticide görünür ve yeni görüntüyü hemen
+  arşive ekler. Bunun dışında sistem her gün 08:10 ve 17:10'da otomatik tarar.
+
+Tablodaki Hacim, Google'ın yaklaşık arama eşiğidir (ör. 50K+); Artış önceki
+olağan düzeye göre Google'ın bildirdiği yüzde yükseliştir. Aktif kayıtlarda bitiş
+zamanı yoktur; sona eren trendlerde bitiş zamanı ayrıca gösterilir.
+
+MALİ TAKVİM
+
+GİB'in resmî Vergi Takvimi'ndeki bütün yılın beyan, ödeme, bildirim ve e-Defter
+yükümlülüklerini gösterir. Her kayıt için sürecin başlangıç tarihi, son günü,
+ilgili dönem, vergi türü ve işlem türü gösterilir.
+
+- Varsayılan görünüm süresi geçmemiş kayıtları en yakın son tarihe göre sıralar.
+- Listenin üstündeki görsel aylık takvimde her gün için son tarihi gelen ve
+  devam eden kayıt sayıları görünür. Bir güne tıklandığında önce o gün son günü
+  olan işler, ardından o tarihte devam eden süreçler ve daha sonra başlayacak
+  yaklaşan işler listelenir.
+- Devam eden, henüz başlamayan, süresi geçen veya bütün yıl seçilebilir.
+- Yıl, son tarih ayı ve vergi/yükümlülük türü filtrelenebilir.
+- Arama alanı KDV, e-Defter, muhtasar gibi kelimelerle başlık ve açıklamaları arar.
+- Devam eden süreçlerde ilerleme çizgisi ve kalan gün bilgisi gösterilir.
+- Son günü bugün olan ve üç günden az kalan işler belirgin renkle işaretlenir.
+- Başlığa tıklamak kaydı GİB'in resmî sayfasında açar. Erteleme ve mevzuat
+  değişikliklerinde her zaman bu resmî sayfa esas alınmalıdır.
+
+Sayfanın sağ üstündeki "TÜİK yayın takvimi" bağlantısı önümüzdeki 120 günlük
+planlı haber bültenlerini ayrı ekranda gösterir. En yakın yayın önce görünür ve
+başlığa tıklayarak TÜİK'teki ilgili sayfaya gidebilirsiniz.
+
+KAYNAKLAR
+
+Veri akışlarının çalışma ve sağlık durumunu gösterir.
+
+- Sağlıklı: Son çalışma başarılı ve beklenen veri yapısı alınmış.
+- İzleniyor: İlk/tekil hata oluşmuş veya kaynak geçici olarak boş sonuç vermiş.
+- Hatalı: Kaynak art arda belirlenen sayıda başarısız olmuş ya da art arda boş
+  sonuç üretmiş. Kaynak sitesinin yapısı değişmiş, site erişilemiyor veya veri
+  akışı bozulmuş olabilir.
+- Henüz çalışmadı: Kaynak daha önce taranmamış.
+
+Her kartta otomatik çalışma sıklığı, son çalışma, son başarılı çalışma ve ardışık
+hata sayısı görünür. Yönetici kullanıcı hata mesajını da görebilir.
+
+Yönetici önce "Tarama planlarım" alanında kendi planını oluşturur:
+
+- Plana anlaşılır bir ad verilir (ör. "Yoğun takip" veya "Haftalık kontrol").
+- Haftanın istenen günleri ayrı ayrı işaretlenir; hafta sonu dahil her birleşim
+  oluşturulabilir.
+- Saatler alanına virgülle saatler (`8,12,17`) ya da saat aralığı ve adım
+  (`8-20/2`, yani 08:00–20:00 arasında iki saatte bir) yazılır.
+- Dakika alanı bütün bu saatlerin kaçıncı dakikasında çalışacağını belirler.
+
+Kaydedilen planlar istenildiği kadar kaynakta kullanılabilir. Kaynak kartından
+plan seçilebilir, kaynak tamamen kapatılabilir veya "Yalnızca manuel" durumuna
+getirilebilir. Aynı adla tekrar kaydedilen plan güncellenir. Bir plan silindiğinde
+daha önce kaynağa uygulanmış çalışma saati değişmez.
+
+"Ayarı kaydet" işlemi hemen zamanlayıcıya uygulanır ve uygulama yeniden
+başlatıldığında korunur. Kapatılan kaynak Bugün ve Tüm Kayıtlar kaynak
+seçimlerinden çıkar; daha önce toplanmış kayıtları veritabanından silinmez ve
+Genel Arama üzerinden bulunmaya devam eder.
+
+"Son çalıştırmalar" tablosundaki alanlar:
+
+- Bulunan: O taramada kaynaktan uygun bulunan toplam kayıt.
+- Yeni: Daha önce veritabanında bulunmayan ve ilk kez eklenen kayıt.
+- Hata türü: Tarama başarısızsa teknik hata sınıfı (yalnızca yöneticiye görünür).
+
+ÇALIŞMALAR (YALNIZCA YÖNETİCİ)
+
+Kaynak taramalarının ayrıntılı geçmişini gösterir. Varsayılan olarak son 7 gün
+açılır; Bugün, Son 7 gün, Son 30 gün, Tüm geçmiş ve Tüm hatalar hızlı seçimleri
+kullanılabilir. Başlangıç/bitiş tarihi, kaynak ve başarı durumu birlikte
+filtrelenebilir. Her sayfada en fazla 100 çalışma gösterilir; daha eski sonuçlara
+sayfa düğmeleriyle geçilir.
+
+Hatalı bir çalışmada "Hata ayrıntısını göster" açıldığında kaydedilen teknik
+mesaj görünür. Parola, erişim anahtarı ve benzeri hassas değerler ekranda yeniden
+maskelenir. Daha kapsamlı destek gerektiğinde ekranın üstündeki "Tanılama paketi"
+bağlantısı Bakım sayfasına götürür.
+
+Yönetici, tarama menüsündeki kutucuklardan istediği kaynakları seçip "Seçili
+kaynakları tara" düğmesiyle yalnızca onları yeniden taratabilir. "Tüm etkin
+kaynaklar" kutusu bütün seçimleri tek tıklamayla açıp kapatır. Tarama sırasında
+sayfa ilerlemeyi gösterir. Aynı anda otomatik olarak çalışan bir kaynak ikinci
+kez başlatılmaz.
+
+OLAY İŞ AKIŞI
+
+Bugün ve Tüm Kayıtlar ekranındaki her olay Yeni, Görüldü, Önemli veya Atlandı
+durumlarından birini taşır. Yönetici olay kartındaki listeden yeni durumu seçip
+"Kaydet" düğmesine basar; salt okunur kullanıcılar durumu yalnızca görür.
+
+- Yeni: Henüz editoryal olarak incelenmemiş olay.
+- Görüldü: İncelenmiş fakat özel işlem gerektirmeyen olay.
+- Önemli: Takipte öne çıkarılması istenen olay.
+- Atlandı: Editoryal akışta dikkate alınmayacak olay.
+
+İş akışı durumu uygulama kapatılıp açıldığında korunur. Bugün ve Tüm Kayıtlar
+filtrelerinde ayrı ayrı seçilebilir; CSV/Excel çıktısı da bu seçimi uygular.
+Kayıtlı filtre oluşturulursa iş akışı seçimi de kullanıcıya özel filtreyle
+birlikte saklanır.
+
+BAKIM (YALNIZCA YÖNETİCİ)
+
+Veritabanı yedeklerini ve veri saklama sınırlarını yönetir.
+
+- "Şimdi yedekle" çalışan SQLite veritabanının tutarlı bir kopyasını oluşturur.
+- Yedekler indirilebilir, silinebilir veya geri yüklenebilir.
+- Geri yüklemek için ilgili satırdaki "Onayla" kutusu işaretlenmelidir. Sistem
+  geri yükleme öncesinde mevcut durumun ayrıca geri dönüş yedeğini alır.
+- Kaynak taraması sürerken geri yükleme yapılmaz.
+- Otomatik yedekleme varsayılan olarak her gece 03:30'da çalışır.
+- Tutulacak yedek sayısı, döndürülmüş logların gün sayısı ve Google Trends
+  geçmişinin gün sayısı değiştirilebilir. Trends alanındaki 0, süresiz saklamadır.
+- "Temizliği çalıştır" kaydedilen sınırları aşan eski verileri hemen temizler;
+  aktif log dosyasına dokunmaz.
+- "Tanılama paketini indir" uygulama sürümü, işletim sistemi, veritabanı
+  bütünlük sonucu, kaynak sağlıkları, son 100 çalışma ve maskelenmiş logları ZIP
+  olarak indirir. Yalnızca en yeni 5 logun son 1 MB'ı alınır. Veritabanı,
+  kullanıcılar, parolalar, oturum bilgileri ve e-posta adresleri pakete girmez.
+- "Windows oturumu açıldığında Müşavir Gündem'i arka planda başlat" seçeneği
+  yalnızca kurulum paketinden çalışan sürümde kullanılabilir. Açıldığında sistem
+  Windows'a giriş yaptıktan sonra siyah pencere göstermeden çalışmaya başlar.
+- Bilgisayar kapalıyken son 7 gün içinde kaçırılan planlı kaynak taramaları,
+  sonraki açılışta kaynak başına bir kez telafi edilir. Daha önce hiç taranmamış
+  kaynaklar otomatik telafi kapsamına girmez.
+- Windows saatinin yanındaki Müşavir Gündem simgesine çift tıklamak yerel paneli
+  açar. Sağ tık menüsünden panel açılabilir, güncel Cloudflare adresi panoya
+  kopyalanabilir veya uygulama, yerel sunucu ve tünel birlikte kapatılabilir.
+
+
+4. KAYNAK SEÇİMİ VE KAYITLI FİLTRELER
+-------------------------------------
+
+Kaynak seçim alanı:
+
+- "Tüm kaynaklar" işaretliyse bütün aktif kaynaklar gösterilir.
+- Kutuyu kapatıp yalnızca ihtiyaç duyduğunuz kaynakları işaretleyebilirsiniz.
+- Birden fazla kaynak seçimi mümkündür.
+- Menü başlığında seçili kaynak sayısı görünür.
+
+Kayıtlı filtre oluşturma:
+
+1) Bugün veya Tüm Kayıtlar sayfasında kaynakları, tarihleri ve "Takvimleri
+   kapat" seçimini istediğiniz şekilde ayarlayın.
+2) Filtreye açıklayıcı bir ad verin.
+3) İsterseniz "Varsayılan yap" kutusunu işaretleyin.
+4) "Mevcut seçimi kaydet" düğmesine basın.
+
+Kayıtlı filtreler yalnızca o kullanıcı hesabında görünür. Filtreler veritabanında
+saklandığı için uygulama kapatılıp yeniden açıldığında kaybolmaz. İstenildiği kadar
+filtre oluşturulabilir. Kayıtlı bir filtre uygulanabilir, varsayılan yapılabilir
+veya silinebilir. Varsayılan filtre ilgili sayfa açıldığında otomatik uygulanır.
+
+Örnek filtreler:
+
+- Sadece GİB ve Resmî Gazete
+- Vergi + SGK, takvimler kapalı
+- Muhasebe meslek kuruluşları
+- Son 7 gün, ekonomik veriler
+- Teşvik ve destek kaynakları
+
+
+5. VERİ KAYNAKLARI VE TOPLANAN İÇERİKLER
+----------------------------------------
+
+Uygulamada 36 aktif normal kaynak bulunur. Google Trends bunlardan bağımsız bir
+arşivdir. Bazı kaynaklarda ilgisiz personel, ihale,
+sınav veya etkinlik duyurularını azaltmak için konu filtreleri uygulanır.
+
+A) VERGİ, MEVZUAT VE RESMÎ YAYINLAR
+
+1. GİB Güncel Duyurular
+   Gelir İdaresi Başkanlığının güncel duyuru arşivindeki en yeni genel vergi
+   duyurularını alır. Başlık, yayın tarihi, kısa açıklama ve resmî bağlantı
+   kaydedilir.
+
+2. GİB Yeni Eklenen Mevzuat
+   GİB'in mevzuat bölümüne yeni eklediği kanun, tebliğ, sirküler, özelge ve diğer
+   mevzuat kayıtlarını izler. Amaç, GİB tarafındaki yeni mevzuat girişlerini erken
+   görmektir.
+
+3. Mevzuat Bilgi Sistemi Yeni Kanunlar
+   mevzuat.gov.tr üzerindeki yeni/güncellenen kanun kayıtlarını toplar. Kayıt adı,
+   mevzuat numarası/tarihi ve resmî bağlantı sunulur.
+
+4. T.C. Resmî Gazete
+   Günün normal ve varsa mükerrer Resmî Gazete fihristindeki düzenlemeleri alır.
+   Yönetmelik, tebliğ, karar ve benzeri fihrist kayıtları ayrı kartlar olarak
+   gösterilir. İlan bölümleri gündem akışını kirletmemesi için alınmaz.
+
+5. GİB Vergi Takvimi
+   GİB vergi takvimindeki beyan ve ödeme dönemlerini yaklaşık 45 günlük pencere
+   içinde toplar. Bunlar takvim kaydıdır; "Takvimleri kapat" ile normal gündemden
+   çıkarılabilir.
+
+6. GİB e-Belge Sistem Duyuruları
+   GİB sistem/uygulama duyuruları içinde e-Belge, e-Fatura, e-Arşiv, e-İrsaliye,
+   e-Müstahsil, e-SMM, gider pusulası, dekont, e-Bilet, UBL-TR ve benzeri
+   elektronik belge başlıklarını seçer.
+
+7. GİB e-Defter Duyuruları
+   GİB'in hem güncel hem sistem/uygulama arşivlerinde e-Defter, elektronik defter,
+   berat ve defter/berat dosyalarıyla ilgili duyuruları seçer.
+
+8. GİB e-Beyanname Sistem ve Sürüm Duyuruları
+   e-Beyanname ve Beyanname Düzenleme Programı ile ilgili sürüm, güncelleme, bakım,
+   kesinti, test ortamı ve entegrasyon duyurularını toplar.
+
+9. VDK Dijital Denetim Sistemleri
+   Vergi Denetim Kurulunun dijital denetim sayfasındaki e-İnceleme/e-Viz,
+   denetim takip portalı, dilekçe sistemi, mükellef kılavuzu ve eğitim içeriği
+   duyurularını alır.
+
+B) VERGİ VE MUHASEBEYLE İLGİLİ HUKUKİ/ERKEN SİNYAL KAYNAKLARI
+
+10. AYM Vergi ve Muhasebe Norm Kararları
+    Anayasa Mahkemesi Norm Kararları Bilgi Bankasında yalnızca karar konusu vergi
+    ve muhasebeyle doğrudan ilişkili olan norm denetimi kararlarını toplar.
+    Vergi Usul, gelir/kurumlar/KDV/ÖTV ve diğer vergiler, vergi cezası, 6183 ve
+    amme alacakları, Harçlar Kanunu, SGK primi, mali müşavirlik ve muhasebe
+    konuları kapsamdadır. Kelimenin kararın başka bir yerinde tesadüfen geçmesi
+    yeterli sayılmaz; filtre karar konusu alanına uygulanır.
+
+11. TBMM Vergi ve SGK Kanun Teklifleri
+    TBMM'deki en güncel kanun tekliflerini tarar; vergi, KDV, ÖTV, harç, 6183,
+    SGK/5510, sigorta primi ve teşviki, muhasebe, mali tatil ve mali müşavirlik
+    konularıyla ilgili teklifleri seçer. Teklif başlığı/özeti, ilk imza sahibi,
+    teklif durumu ve resmî bağlantı kaydedilir. Bu kaynak yasalaşmadan önce erken
+    sinyal üretir; listelenen teklif yürürlükte mevzuat anlamına gelmez.
+
+12. KVKK Duyuru ve Kurul Kararları
+    KVKK'nın duyurular sayfasında yayımlanan güncel duyuru ve duyuru olarak
+    yayımlanan Kurul kararı içeriklerini toplar. Personel alımı, sınav ve görevde
+    yükselme türü kurum içi ilanlar filtrelenir.
+
+C) SGK, ÇALIŞMA VE İSTİHDAM
+
+13. SGK Duyuruları
+    Sosyal Güvenlik Kurumunun en yeni genel duyurularını toplar. Prim, teşvik,
+    işveren uygulamaları, e-SGK ve diğer kurumsal uygulama duyuruları resmî
+    sayfadaki kapsamıyla gösterilir.
+
+14. ÇSGB Uluslararası İşgücü Duyuruları
+    Çalışma ve Sosyal Güvenlik Bakanlığı Uluslararası İşgücü Genel Müdürlüğünün
+    çalışma izni ve yabancı işgücü duyurularını alır. İhale, mal/hizmet alımı ve
+    kurum içi eğitim gibi ilgisiz ilanlar dışarıda bırakılır.
+
+15. İŞKUR Teşvik ve Destek Duyuruları
+    İŞKUR'un işveren ve istihdam açısından anlamlı teşvik/destek duyurularını
+    toplar. İhale, satın alma, sonuç ilanı, tadilat ve benzeri idari içerikler
+    filtrelenir.
+
+D) TEŞVİK, DESTEK, SANAYİ VE TİCARET
+
+16. Ticaret Bakanlığı Duyuruları
+    Ticaret Bakanlığının güncel duyurularını alır. Ticaret uygulamaları, şirketler,
+    gümrük ve dış ticaretle ilgili duyurular akışa girer; personel alımı, sınav ve
+    uzman yardımcılığı ilanları filtrelenir.
+
+17. KOSGEB Destek ve Başvuru Duyuruları
+    KOSGEB sitesindeki "destek" arama sonuçlarından program, çağrı, başvuru ve
+    destek duyurularını seçer. Slider, personel alımı, sınav ve ihale içerikleri
+    alınmaz.
+
+18. TÜBİTAK Sanayi ve KOBİ Destek Çağrıları
+    TÜBİTAK duyurularında KOBİ, sanayi, girişim, yatırım, işletme, TEYDEB, Ar-Ge,
+    BİGG, Eureka ve 1501/1507/1511/1707/1812/1832 programlarıyla ilgili çağrıları
+    seçer. Personel alımı ve sınav sonucu içerikleri dışarıda bırakılır.
+
+19. Sanayi Bakanlığı Vergi ve Teşvik Duyuruları
+    Sanayi ve Teknoloji Bakanlığının Teşvik Uygulama ve Yabancı Sermaye ile Ar-Ge
+    Teşvikleri birimlerini tarar. Yatırım teşvik belgesi, devlet yardımı, Ar-Ge
+    indirimi/teşviki, tasarım merkezi, teknoloji geliştirme bölgesi, vergi/KDV
+    istisnası, indirim, muafiyet, finansman, kredi, hibe ve hakediş içerikleri
+    alınır. Personel, sınav, ihale, toplantı, tören, ziyaret, çalıştay, konferans
+    ve fuar duyuruları filtrelenir.
+
+E) EKONOMİ VE İSTATİSTİK
+
+20. Hazine ve Maliye Bakanlığı
+    Bakanlık duyuruları ile basın duyurularını toplar. Maliye, bütçe, borçlanma,
+    ekonomi politikası ve Bakanlık açıklamaları resmî yayındaki kapsamıyla
+    gösterilir.
+
+21. TCMB Günlük Döviz Kurları
+    TCMB'nin iş günlerinde yayımladığı günlük kur bültenini izler. USD, EUR ve GBP
+    döviz alış/satış değerleri Veri Merkezi ekranında gösterilir. Bu günlük değerler
+    veri havuzunu büyütmemesi için Tüm Kayıtlar arşivine eklenmez; kaynak sağlığı
+    ve tarama hataları yine Kaynaklar ekranından takip edilir.
+
+22. TCMB Politika, Reeskont ve Avans Faizleri
+    TCMB politika faizi kararlarını ve yürürlükteki reeskont/avans faiz oranlarını
+    izler. Yeni karar veya oran tablosu resmî bağlantısıyla kaydedilir.
+
+23. TÜİK Haber Bültenleri
+    TÜİK'in yayımladığı en yeni istatistik haber bültenlerini toplar. Bülten adı,
+    dönemi, yayın tarihi ve resmî bağlantı gösterilir.
+
+24. TÜİK Bülten Yayın Takvimi
+    TÜİK'in önümüzdeki 120 güne ait planlı bültenlerini toplar. Bu kayıtlar Takvim
+    sayfasını oluşturur ve "Takvimleri kapat" seçeneğiyle normal kayıt akışından
+    gizlenebilir.
+
+25. TBB Bankacılık İstatistikleri
+    Türkiye Bankalar Birliğinin istatistiki raporlar arşivindeki çağrı merkezi,
+    dijital bankacılık, banka ve sektör bilgileri gibi dönemsel raporları toplar.
+    Bu kaynak gündem duyurusu değil, TÜİK benzeri destekleyici veridir. Kartta
+    gösterilen tarih raporun ilgili olduğu ayın/yılın son günüdür; gerçek yayın
+    günü olarak yorumlanmamalıdır. İlk başarılı taramada son 365 gün geriye
+    dönük alınır; daha sonraki taramalarda yalnız güncel rapor sayfaları izlenir.
+    Rapor türü ve resmî PDF/DOC/Excel indirme bağlantıları da kayda eklenir.
+
+26. Strateji ve Bütçe Başkanlığı
+    SBB'nin resmî RSS akışındaki plan, program, rapor, ekonomik ve bütçe içeriklerini
+    toplar. Sınav, personel, yerleştirme ve işe alım duyuruları filtrelenir.
+
+F) MUHASEBE, MESLEK VE UYUM
+
+27. Muhasebat Genel Müdürlüğü
+    Muhasebat Genel Müdürlüğünün genel kategorisindeki kamu muhasebesi, mali
+    istatistik, uygulama ve düzenleme duyurularını toplar.
+
+28. KGK Duyuruları ve Standartlar
+    Kamu Gözetimi, Muhasebe ve Denetim Standartları Kurumunun Duyurular ile
+    Standart ve Düzenleme Güncellemeleri akışlarını toplar. Bağımsız denetim,
+    TMS/TFRS ve sürdürülebilirlik raporlama içerikleri bu kaynakta izlenir.
+
+29. TÜRMOB Sirküler ve Duyurular
+    TÜRMOB'un Mevzuat Sirkülerleri ile Haberler/Duyurular akışlarını toplar.
+    Sirküler konusu ve numarası mümkün olduğunda kart özetinde gösterilir.
+
+30. İSMMMO Mevzuat Sirkülerleri
+    İstanbul SMMMO'nun güncel yıl mevzuat sirkülerlerini toplar. Vergi, SGK,
+    beyanname, teşvik ve mesleki uygulamalara ilişkin oda bilgilendirmeleri
+    resmî bağlantısıyla gösterilir.
+
+31. Ankara SMMMO Mevzuat Duyuruları
+    Ankara SMMMO'nun mevzuat duyuruları bölümündeki vergi, SGK, muhasebe ve
+    mesleki uygulama içeriklerini toplar.
+
+32. MASAK Duyuru, Rehber ve Tebliğleri
+    MASAK'ın duyurular kategorisindeki yükümlülük, rehber, tebliğ, şüpheli işlem,
+    uyum ve kara para aklamanın önlenmesi içeriklerini toplar.
+
+33. Danıştay Vergi ve Muhasebe Kararları
+    Danıştayın resmî karar arama hizmetinde Vergi Usul Kanunu, KDV, ÖTV,
+    gelir ve kurumlar vergileri, damga vergisi, 6183 sayılı Kanun, mali
+    müşavirlik ve muhasebe terimleriyle eşleşen kararlar izlenir. Kartta
+    daire/kurul, esas ve karar numarası ile karar tarihi gösterilir; bağlantı
+    resmî karar metnini açar. Genel idari dava kararları alınmaz.
+
+34. Kalkınma Ajansları Güncel Destekleri
+    Kalkınma Ajansları Genel Müdürlüğünün ortak portalındaki güncel destek ve
+    çağrı programları alınır. Program adı, yayımlayan kalkınma ajansı, teklif
+    teslimi başlangıç ve bitiş tarihleri kaydedilir. Genel ajans haberleri bu
+    kaynağa alınmaz; kaynak yalnız destek/başvuru listesine bağlıdır.
+
+35. Google News Vergi ve Muhasebe Sinyalleri
+    Google News Türkiye RSS akışında GİB, KDV, ÖTV, gelir/kurumlar vergisi,
+    beyanname, e-Fatura/e-Defter, SGK, TÜRMOB, MASAK, muhasebe standartları ve
+    destek programları için tanımlı dar sorgular izlenir. Bunlar resmî kayıt
+    değil P3 haber sinyalidir; kartta yayıncı adı gösterilir ve bağlantı Google
+    News üzerinden haber sahibinin sayfasına gider. Haber metninin tamamı
+    uygulamaya alınmaz.
+
+36. Meslek Medyası Vergi ve Muhasebe Gündemi
+    Alomaliye ve MuhasebeTR üzerindeki vergi, KDV/ÖTV, beyanname, SGK,
+    e-Dönüşüm, muhasebe standartları, mali müşavirlik ve teşvik içeriklerini
+    tek akışta toplar. Alomaliye'nin genel ekonomi ve etkinlik yazıları konu
+    filtresinden geçirilir; iş ilanı ve kişisel haberler dışlanır. Bu kayıtlar
+    P3 meslek haberi sinyalidir ve resmî düzenleme yerine geçmez.
+
+37. Ekonomi Basını Vergi ve Piyasa Gündemi
+    Dünya ve Ekonomim'in ekonomi RSS akışlarından Türkiye'deki vergi, TCMB ve
+    faiz kararları, enflasyon, kur, bütçe, dış ticaret, istihdam, teşvik, KOBİ
+    ve finansman gelişmelerini toplar. Fed ve yabancı ülke gündemi, kripto ve
+    spor içerikleri dışlanır. Kayıtlar P3 ekonomi haberi sinyalidir; karttaki
+    bağlantı doğrudan haberi yayımlayan siteye gider.
+
+
+6. VERİLERİN YORUMLANMASI
+-------------------------
+
+- Uygulamada bir kaydın görünmesi, içeriğin yürürlüğe girdiği anlamına gelmez.
+  Özellikle TBMM teklifleri, takvim kayıtları ve duyuru taslakları ayrıca kontrol
+  edilmelidir.
+- Aynı kayıt tekrar tarandığında ikinci kez eklenmez; mevcut kayıt güncellenir.
+- "Yeni" sayısı o taramada ilk kez eklenen kayıtları, "Bulunan" sayısı ise
+  kaynağın o taramada döndürdüğü uygun kayıtların tamamını ifade eder.
+- Kaynağın "Hatalı" görünmesi eski kayıtları silmez. Yalnızca yeni veri akışında
+  sorun olduğunu gösterir.
+- Kaynak sitelerin sayfa yapısı değişirse uygulama bunu hata olarak loglar. Hata
+  ayrıntıları yönetici tarafından Çalışmalar sayfasında incelenebilir; destek
+  için Bakım sayfasından tanılama paketi alınabilir.
+- Konu filtreleri gürültüyü azaltır; buna rağmen kritik bir mevzuat/karar için
+  ilgili kurumun resmî arşivinin ayrıca kontrol edilmesi tavsiye edilir.
+
+
+7. BİLDİRİMLER
+--------------
+
+Bildirimler sayfası yalnızca yönetici hesabında görünür.
+
+- Uygulama içi uyarılar açıksa art arda hata eşiğine ulaşan kaynaklar bütün
+  sayfaların üstünde kırmızı bir bantla gösterilir.
+- Kaynak tekrar başarılı çalıştığında açık uyarı kendiliğinden çözülür.
+- Kaynaklar sayfasındaki her kartta bulunan "Hata bildirimi açık" kutusu ile
+  hangi kaynakların uyarılara dahil olacağı ayrı ayrı belirlenebilir.
+- E-posta uyarısı bir hata açıldığında ve kaynak düzeldiğinde yalnızca bir kez
+  gönderilir. Tekrarlanan taramalar aynı e-postayı çoğaltmaz.
+- Sabah gündem özeti, seçilen Türkiye saatinde son 24 saatin önemli olayları ve
+  açık kaynak uyarılarıyla gönderilir.
+
+SMTP parolası güvenlik nedeniyle uygulama veritabanına kaydedilmez. PowerShell
+üzerinden aşağıdaki komutla Windows kullanıcı hesabına tanımlanır:
+
+  [Environment]::SetEnvironmentVariable('MUSAVIR_GUNDEM_SMTP_PASSWORD', 'PAROLANIZ', 'User')
+
+Komuttan sonra uygulamayı kapatıp yeniden açın. Bildirimler sayfasındaki
+"Test e-postası gönder" düğmesiyle ayarları doğrulayabilirsiniz. E-posta
+servisinin çalışmaması veri kaynaklarının taranmasını engellemez; hata loglanır.
+
+
+8. SIK KARŞILAŞILAN DURUMLAR
+----------------------------
+
+"Bugün kayıt yok" yazıyor:
+Kaynak seçimini ve "Takvimleri kapat" durumunu kontrol edin. Kayıtlar yayın
+tarihine göre filtrelendiği için bugün yeni yayın olmayabilir. Tüm Kayıtlar
+sayfasından Son 7 gün seçimiyle kontrol edin.
+
+Kaynak kartı "İzleniyor" veya "Hatalı" görünüyor:
+Kaynaklar sayfasındaki son çalışma zamanını ve ardışık hata sayısını inceleyin.
+Yöneticiyseniz hata mesajını okuyun ve gerekirse "Tüm kaynakları tara" ile tekrar
+deneyin. Sorun devam ederse log/tanılama paketiyle teknik destek isteyin.
+
+Dış bağlantı açılmıyor:
+Başlatıcı penceresinin açık olduğundan emin olun. Uygulama yeniden başlatıldıysa
+eski trycloudflare.com adresi geçersizdir; güncel adresi kullanın. Yerel bilgisayar
+üzerinde http://127.0.0.1:8765 adresini deneyin.
+
+Filtre uyguladım ama seçimler sonraki açılışta gelmedi:
+Filtreyi yalnızca uygulamak kalıcı değildir. Bir ad verip "Mevcut seçimi kaydet"
+düğmesine basın; otomatik açılsın istiyorsanız "Varsayılan yap" seçeneğini kullanın.
+
+Bir kaydın tam metnini görmek istiyorum:
+Kart başlığına tıklayın. Uygulama resmî kurum sayfasını yeni tarayıcı sekmesinde
+açar.
+
+
+9. ÇIKIŞ VE KAPATMA
+-------------------
+
+- Hesaptan çıkmak için sağ üstteki "Çıkış" düğmesini kullanın.
+- Sistemi tamamen durdurmak için siyah başlatıcı penceresine dönüp ENTER'a basın.
+- Yalnızca tarayıcı sekmesini kapatmak sistemi durdurmaz.
+
+Bu rehber kaynaklar veya arayüz değiştikçe güncellenmelidir.

@@ -1,0 +1,30 @@
+{
+  "total": 2,
+  "page": 1,
+  "data": [
+    {
+      "kararTipi": "NormDenetimi",
+      "id": "aym-meslek-2026-151",
+      "kararNo": "2026/151",
+      "esasNo": "2026/74",
+      "kararTarihi": "2026-07-09",
+      "yayinTarihi": "2026-09-01T08:30:00",
+      "resmiGazeteTarihi": "2026-09-01",
+      "resmiGazeteSayisi": 33358,
+      "kararKonusu": "<p>Serbest muhasebeci mali müşavirlerin çalışma esaslarına ilişkin kuralın iptali talebidir.</p>",
+      "kararTuruDosyaSonucuLabel": "Esas - İptal"
+    },
+    {
+      "kararTipi": "NormDenetimi",
+      "id": "aym-vuk-2026-129",
+      "kararNo": "2026/129",
+      "esasNo": "2026/32",
+      "kararTarihi": "2026-06-04",
+      "yayinTarihi": "2026-08-10T09:08:38",
+      "resmiGazeteTarihi": "2026-08-10",
+      "resmiGazeteSayisi": 33336,
+      "kararKonusu": "<p>213 sayılı Vergi Usul Kanunu’nun mükellefler hakkında uygulanacak hükümlerinin iptali talebidir.</p>",
+      "kararTuruDosyaSonucuLabel": "Esas - Ret"
+    }
+  ]
+}

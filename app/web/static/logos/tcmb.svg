@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 68" role="img" aria-label="Türkiye Cumhuriyet Merkez Bankası">
+  <rect width="196" height="68" rx="8" fill="#fff"/>
+  <circle cx="34" cy="34" r="25" fill="#b11f2e"/>
+  <path d="M20 43V25h5l9 10 9-10h5v18h-6V34l-8 8-8-8v9Z" fill="#fff"/>
+  <g fill="#171b18" font-family="Arial, sans-serif" font-weight="700">
+    <text x="67" y="29" font-size="18" letter-spacing="1.5">TCMB</text>
+    <text x="67" y="47" font-size="10">TÜRKİYE CUMHURİYET</text>
+    <text x="67" y="59" font-size="10">MERKEZ BANKASI</text>
+  </g>
+</svg>

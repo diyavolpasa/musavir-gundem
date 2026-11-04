@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Kaynaklar · Müşavir Gündem{% endblock %}
+{% block content %}
+  <section class="page-heading">
+    <div><p class="section-kicker">SİSTEM DURUMU</p><h2>Kaynaklar</h2><p>Veri akışlarının sağlık ve çalışma geçmişi</p></div>
+    {% if can_manage %}<form class="scan-source-form" method="post" action="/actions/collect-all" data-scan-source-form data-scan-running="{{ 'true' if manual_scan.running else 'false' }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="source_codes" value="" data-scan-source-codes>
+      <details class="multi-select scan-source-select" data-scan-source-select>
+        <summary><span data-scan-selection-label>Tüm etkin kaynaklar</span></summary>
+        <div class="multi-select-menu">
+          <div class="multi-select-options">
+            <label class="multi-select-option multi-select-all">
+              <input type="checkbox" data-scan-select-all checked>
+              <span>Tüm etkin kaynaklar</span>
+            </label>
+            {% for source in sources if source.enabled %}
+            <label class="multi-select-option">
+              <input type="checkbox" value="{{ source.code }}" data-scan-source checked>
+              <span>{{ source.name }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </details>
+      <button type="submit" {% if manual_scan.running %}disabled{% endif %}>
+        {% if manual_scan.running %}Tarama sürüyor{% else %}Seçili kaynakları tara{% endif %}
+      </button>
+    </form>{% else %}<span class="read-only-badge">Salt okunur erişim</span>{% endif %}
+  </section>
+
+  {% if can_manage %}
+  <section class="schedule-builder">
+    <div class="schedule-builder-heading"><div><h2>Tarama planlarım</h2><p>Kendi çalışma düzeninizi oluşturup kaynak kartlarından uygulayın.</p></div></div>
+    <form method="post" action="/schedule-presets" class="schedule-builder-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field"><label for="preset-name">Plan adı</label><input id="preset-name" type="text" name="name" maxlength="80" placeholder="Örn. Yoğun takip" required></div>
+      <fieldset class="schedule-days"><legend>Günler</legend>
+        <label><input type="checkbox" name="day_mon" value="1" checked><span>Pzt</span></label><label><input type="checkbox" name="day_tue" value="1" checked><span>Sal</span></label><label><input type="checkbox" name="day_wed" value="1" checked><span>Çar</span></label><label><input type="checkbox" name="day_thu" value="1" checked><span>Per</span></label><label><input type="checkbox" name="day_fri" value="1" checked><span>Cum</span></label><label><input type="checkbox" name="day_sat" value="1" checked><span>Cmt</span></label><label><input type="checkbox" name="day_sun" value="1" checked><span>Paz</span></label>
+      </fieldset>
+      <div class="field"><label for="preset-hours">Saatler</label><input id="preset-hours" type="text" name="hours" value="8,12,17" placeholder="8,12,17 veya 8-20/2" required><small>Örnek: 8,12,17 veya 8-20/2</small></div>
+      <div class="field"><label for="preset-minute">Dakika</label><input id="preset-minute" type="number" name="minute" min="0" max="59" value="0" required></div>
+      <button type="submit">Planı kaydet</button>
+    </form>
+    {% if schedule_presets %}
+    <div class="schedule-preset-list">
+      {% for preset in schedule_presets %}
+      <div class="schedule-preset-item"><div><strong>{{ preset.name }}</strong><span>{{ preset.cron_expression|schedule_label }}</span></div><form method="post" action="/schedule-presets/{{ preset.id }}/delete"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="saved-filter-delete">Sil</button></form></div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="schedule-empty">Henüz özel plan yok. Yukarıdaki alanlardan ilk planınızı oluşturun.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if manual_scan.running %}
+  <section class="scan-notice scan-running">
+    <strong>Manuel tarama devam ediyor</strong>
+    <p>{{ manual_scan.completed }}/{{ manual_scan.total }} kaynak tamamlandı{% if manual_scan.current_source %} · Şu an: {{ manual_scan.current_source }}{% endif %}</p>
+  </section>
+  <script>window.setTimeout(() => window.location.replace('/sources'), 2500);</script>
+  {% elif manual_scan.finished_at %}
+  <section class="scan-notice">
+    <strong>Son manuel tarama tamamlandı</strong>
+    <p>{{ manual_scan.succeeded }} başarılı · {{ manual_scan.failed }} hatalı{% if manual_scan.skipped %} · {{ manual_scan.skipped }} zaten çalışıyordu{% endif %}</p>
+  </section>
+  {% endif %}
+  {% if settings_notice == 'updated' %}
+  <section class="scan-notice"><strong>Kaynak ayarı kaydedildi.</strong><p>Yeni durum ve tarama sıklığı yeniden başlatmalarda da korunur.</p></section>
+  {% elif settings_notice == 'preset-saved' %}
+  <section class="scan-notice"><strong>Tarama planı kaydedildi.</strong><p>Kaynak kartlarındaki listeden bu planı seçebilirsiniz.</p></section>
+  {% elif settings_notice == 'preset-deleted' %}
+  <section class="scan-notice"><strong>Tarama planı silindi.</strong><p>Daha önce bu plan uygulanmış kaynakların mevcut saatleri değişmedi.</p></section>
+  {% endif %}
+
+  <section class="source-grid">
+    {% for source in sources %}
+    <article class="source-card {% if not source.enabled %}source-disabled{% endif %}">
+      <img class="source-logo source-logo-large" src="{{ source_logo(source.code) }}" alt="{{ source.name }} logosu">
+      <div><h3>{{ source.name }}</h3><p>{{ source.priority }} · {% if source.enabled %}Aktif{% else %}Kapalı{% endif %}</p><p class="source-schedule">{{ source.schedule|schedule_label }}</p></div>
+      <span class="status status-{{ source.health_state }}">{{ source.health_state|status_label }}</span>
+      <dl><div><dt>Son çalışma</dt><dd>{{ source.last_run_at|tr_datetime }}</dd></div><div><dt>Son başarılı</dt><dd>{{ source.last_success_at|tr_datetime }}</dd></div><div><dt>Ardışık hata</dt><dd>{{ source.consecutive_failures }}</dd></div></dl>
+      {% if can_manage and source.last_error_message %}<p class="source-error">{{ source.last_error_message }}</p>{% endif %}
+      {% if can_manage %}
+      <form class="source-settings" method="post" action="/sources/{{ source.code }}/settings">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="source-enabled-choice"><input type="checkbox" name="enabled" {% if source.enabled %}checked{% endif %}> <span>Kaynak aktif</span></label>
+        <label class="source-enabled-choice"><input type="checkbox" name="notifications_enabled" {% if notification_preferences.get(source.id, true) %}checked{% endif %}> <span>Hata bildirimi açık</span></label>
+        <label><span>Otomatik tarama</span><select name="schedule_preset">
+          <option value="keep" selected>Mevcut: {{ source.schedule|schedule_label }}</option>
+          {% for preset in schedule_presets %}<option value="preset:{{ preset.id }}">{{ preset.name }} · {{ preset.cron_expression|schedule_label }}</option>{% endfor %}
+          <option value="manual">Yalnızca manuel</option>
+        </select></label>
+        <button type="submit" class="button-secondary">Ayarı kaydet</button>
+      </form>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><h2>Son çalıştırmalar</h2><p>En yeni 50 kayıt</p></div>
+    {% if runs %}<div class="table-wrap"><table><thead><tr><th>Başlangıç</th><th>Kaynak</th><th>Durum</th><th>Bulunan</th><th>Yeni</th><th>Hata türü</th></tr></thead><tbody>
+    {% for run, source in runs %}<tr><td>{{ run.started_at|tr_datetime }}</td><td><span class="table-source"><img src="{{ source_logo(source.code) }}" alt="">{{ source.name }}</span></td><td>{{ run.status|status_label }}</td><td>{{ run.items_found }}</td><td>{{ run.items_new }}</td><td>{% if can_manage %}{{ run.error_kind or '—' }}{% else %}—{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="empty">Henüz çalışma kaydı yok.</p>{% endif %}
+  </section>
+{% endblock %}
+

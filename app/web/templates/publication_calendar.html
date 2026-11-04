@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}TÜİK Yayın Takvimi · Müşavir Gündem{% endblock %}
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="section-kicker">YAKLAŞAN AÇIKLAMALAR</p>
+      <h2>TÜİK Yayın Takvimi</h2>
+      <p>{{ today.strftime('%d.%m.%Y') }}–{{ horizon.strftime('%d.%m.%Y') }} arasındaki planlı bültenler</p>
+    </div>
+    <a class="button-secondary" href="/calendar">Mali takvime dön</a>
+  </section>
+  <section class="summary-grid summary-grid-3">
+    <article><strong>{{ documents|length }}</strong><span>Yaklaşan bülten</span></article>
+    <article><strong>{{ week_count }}</strong><span>Önümüzdeki 7 gün</span></article>
+    <article><strong>10:00</strong><span>Standart yayın saati</span></article>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><h2>Planlanan yayınlar</h2><p>En yakın tarih önce gösterilir</p></div>
+    {% include "_documents.html" %}
+  </section>
+{% endblock %}

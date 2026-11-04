@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Bakım · Müşavir Gündem{% endblock %}
+{% block content %}
+  <section class="page-heading maintenance-heading">
+    <div><p class="section-kicker">VERİ GÜVENLİĞİ</p><h2>Yedekleme ve bakım</h2><p>Veritabanı yedeklerini, logları ve Google Trends geçmişini yönetin.</p></div>
+    <form method="post" action="/maintenance/backups"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Şimdi yedekle</button></form>
+  </section>
+
+  {% if notice %}
+  <div class="success-banner">
+    {% if notice == 'backup-created' %}Veritabanı yedeği başarıyla oluşturuldu.
+    {% elif notice == 'backup-restored' %}Yedek geri yüklendi. İşlem öncesi ayrıca bir geri dönüş yedeği oluşturuldu.
+    {% elif notice == 'backup-deleted' %}Yedek silindi.
+    {% elif notice == 'settings-saved' %}Bakım ayarları kaydedildi.
+    {% elif notice == 'startup-saved' %}Windows otomatik başlatma ayarı kaydedildi.
+    {% elif notice == 'cleanup-complete' %}Bakım temizliği tamamlandı.
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <section class="summary-grid maintenance-stats">
+    <article><strong>{{ database_size|file_size }}</strong><span>Veritabanı</span></article>
+    <article><strong>{{ counts.documents }}</strong><span>Gündem kaydı</span></article>
+    <article><strong>{{ counts.trend_observations }}</strong><span>Trends gözlemi</span></article>
+    <article><strong>{{ log_size|file_size }}</strong><span>{{ log_count }} log dosyası</span></article>
+  </section>
+
+  <section class="panel maintenance-settings startup-settings">
+    <div class="panel-heading"><div><h2>Masaüstü çalışma ayarları</h2><p>Bilgisayar kapalıyken kaçan taramalar, uygulama yeniden açıldığında bir kez telafi edilir.</p></div></div>
+    {% if startup_supported %}
+    <form method="post" action="/maintenance/startup" class="maintenance-form startup-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="checkbox-field"><input type="checkbox" name="startup_enabled" {% if startup_enabled %}checked{% endif %}><span>Windows oturumu açıldığında Müşavir Gündem'i arka planda başlat</span></label>
+      <button type="submit">Başlatma ayarını kaydet</button>
+    </form>
+    {% else %}
+    <div class="startup-unavailable"><strong>Otomatik başlatma kurulu uygulamada kullanılabilir.</strong><p>Bu ayar yalnızca kurulum paketinden açılan sürümde değiştirilebilir.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="panel diagnostic-panel">
+    <div><h2>Tanılama ve destek paketi</h2><p>Kaynak sağlıkları, son çalışmalar, sistem bilgisi ve maskelenmiş logları ZIP olarak indirir. Veritabanı, kullanıcılar, parolalar ve oturum bilgileri pakete alınmaz.</p></div>
+    <form method="post" action="/maintenance/diagnostics"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="button-secondary">Tanılama paketini indir</button></form>
+  </section>
+
+  <section class="panel maintenance-settings">
+    <div class="panel-heading"><div><h2>Saklama ayarları</h2><p>Günlük bakım her gece 03:30’da çalışır.</p></div></div>
+    <form method="post" action="/maintenance/settings" class="maintenance-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="checkbox-field"><input type="checkbox" name="automatic_backup_enabled" {% if settings.automatic_backup_enabled %}checked{% endif %}><span>Her gece otomatik veritabanı yedeği al</span></label>
+      <div class="field"><label for="backup-count">Tutulacak yedek sayısı</label><input id="backup-count" type="number" name="backup_retention_count" min="1" max="365" value="{{ settings.backup_retention_count }}" required></div>
+      <div class="field"><label for="log-days">Döndürülmüş logları saklama</label><div class="input-suffix"><input id="log-days" type="number" name="log_retention_days" min="1" max="3650" value="{{ settings.log_retention_days }}" required><span>gün</span></div></div>
+      <div class="field"><label for="trends-days">Google Trends geçmişi</label><div class="input-suffix"><input id="trends-days" type="number" name="trends_retention_days" min="0" max="3650" value="{{ settings.trends_retention_days }}" required><span>gün</span></div><small>0 = süresiz sakla</small></div>
+      <button type="submit">Ayarları kaydet</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Veritabanı yedekleri</h2><p>{{ backups|length }} yedek · {{ backup_directory }}</p></div></div>
+    {% if backups %}
+    <div class="backup-list">
+      {% for backup in backups %}
+      <article class="backup-row">
+        <div><strong>{{ backup.created_at|tr_datetime }}</strong><span>{{ backup.size_bytes|file_size }} · SHA-256 {{ backup.sha256[:12] }}…</span><small>{{ backup.name }}</small></div>
+        <div class="backup-actions">
+          <a class="button-secondary compact" href="/maintenance/backups/{{ backup.name }}/download">İndir</a>
+          <form method="post" action="/maintenance/backups/{{ backup.name }}/restore"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label class="restore-confirm"><input type="checkbox" name="confirm" value="yes" required><span>Onayla</span></label><button type="submit" class="button-warning compact">Geri yükle</button></form>
+          <form method="post" action="/maintenance/backups/{{ backup.name }}/delete"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="button-danger compact">Sil</button></form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}<div class="empty-state"><strong>Henüz yedek yok.</strong><p>İlk yedeği sağ üstteki “Şimdi yedekle” düğmesiyle oluşturabilirsiniz.</p></div>{% endif %}
+  </section>
+
+  <section class="panel cleanup-panel">
+    <div><h2>Temizliği şimdi çalıştır</h2><p>Belirlediğiniz sınırları aşan yedekleri, eski döndürülmüş logları ve süresi dolmuş Trends geçmişini temizler.</p></div>
+    <form method="post" action="/maintenance/cleanup"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="button-secondary">Temizliği çalıştır</button></form>
+  </section>
+{% endblock %}

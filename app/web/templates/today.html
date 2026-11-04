@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Bugün · Müşavir Gündem{% endblock %}
+{% block content %}
+  <section class="page-heading">
+    <div><p class="section-kicker">GÜNLÜK AKIŞ</p><h2>Bugün</h2><p>{{ today.strftime('%d.%m.%Y') }} tarihinde yayımlanan kayıtlar</p></div>
+    <form id="today-filter" class="inline-filter" method="get" action="/">
+      <input type="hidden" name="hide_calendars" value="true" data-calendar-filter {% if not hide_calendars %}disabled{% endif %}>
+      {% set multiselect_id = 'today-sources' %}
+      {% include "_source_multiselect.html" %}
+      <div class="field event-status-field"><label for="today-event-status">İş akışı</label><select id="today-event-status" name="event_status"><option value="all" {% if selected_event_status == 'all' %}selected{% endif %}>Tüm durumlar</option><option value="new" {% if selected_event_status == 'new' %}selected{% endif %}>Yeni</option><option value="seen" {% if selected_event_status == 'seen' %}selected{% endif %}>Görüldü</option><option value="important" {% if selected_event_status == 'important' %}selected{% endif %}>Önemli</option><option value="skipped" {% if selected_event_status == 'skipped' %}selected{% endif %}>Atlandı</option></select></div>
+      <button type="submit">Uygula</button>
+    </form>
+  </section>
+
+  <div class="quick-filters today-quick-filters">
+    <span>Hızlı seçim:</span>
+    <button type="button" class="quick-filter-toggle{% if hide_calendars %} active{% endif %}" data-calendar-toggle data-form-id="today-filter">
+      {% if hide_calendars %}Takvimleri göster{% else %}Takvimleri kapat{% endif %}
+    </button>
+  </div>
+
+  {% include "_saved_filters.html" %}
+
+  {% if alerts %}
+  <section class="alert-panel"><div><strong>{{ alerts|length }} açık kaynak uyarısı</strong><a href="/sources">Ayrıntıları gör</a></div></section>
+  {% endif %}
+
+  <section class="summary-grid summary-grid-3">
+    <article><strong>{{ event_cards|length }}</strong><span>Bugünkü olay</span></article>
+    <article><strong>{{ sources|length }}</strong><span>Aktif kaynak</span></article>
+    <article><strong>{{ alerts|length }}</strong><span>Açık uyarı</span></article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><h2>Bugünün gündemi</h2><p>Önem puanına göre · {{ documents|length }} kaynak kaydı</p></div>
+    {% include "_documents.html" %}
+  </section>
+{% endblock %}
+

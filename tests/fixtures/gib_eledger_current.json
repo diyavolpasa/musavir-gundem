@@ -1,0 +1,28 @@
+{
+  "status": 200,
+  "statusMessage": "Ok",
+  "resultContainer": {
+    "content": [
+      {
+        "id": 18142,
+        "type": 0,
+        "title": "Elektronik Defterlerin Oluşturulma ve İmzalanma Süresi ile Elektronik Defter ve Berat Dosyalarının Yüklenme Süresi Uzatıldı",
+        "description": "<p>Elektronik defter ve berat dosyaları için süre uzatılmıştır.</p>",
+        "startdate": "2026-06-08T17:49:35",
+        "url": null,
+        "slug": "18142_elektronik_defter_suresi_uzatildi",
+        "summary": "Elektronik defter ve berat dosyalarının yüklenme süresi uzatılmıştır. Ayrıntılar duyuruda yer almaktadır."
+      },
+      {
+        "id": 18141,
+        "type": 0,
+        "title": "İstanbul Defterdarlığı Personel İlanı",
+        "description": "<p>Personel alımına ilişkin duyurudur.</p>",
+        "startdate": "2026-06-08T12:00:00",
+        "url": null,
+        "slug": "18141_defterdarlik_personel_ilani",
+        "summary": "Personel alımına ilişkin duyurudur."
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Giriş · Müşavir Gündem</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/app.css') }}?v=6">
+  </head>
+  <body class="auth-page">
+    <main class="auth-shell">
+      <section class="auth-card">
+        <p class="eyebrow">MALİ GÜNDEM</p>
+        <h1>Gündem Takip Merkezi</h1>
+        <p class="auth-description">Devam etmek için kullanıcı bilgilerinizle giriş yapın.</p>
+        {% if error %}<div class="auth-error" role="alert">{{ error }}</div>{% endif %}
+        <form method="post" action="/login" class="auth-form">
+          <input type="hidden" name="next" value="{{ next_path }}">
+          <label for="username">Kullanıcı adı</label>
+          <input id="username" name="username" type="text" autocomplete="username" required autofocus maxlength="64">
+          <label for="password">Şifre</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button type="submit">Giriş yap</button>
+        </form>
+        <p class="auth-version">v{{ version }}</p>
+      </section>
+    </main>
+  </body>
+</html>

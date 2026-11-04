@@ -1,0 +1,30 @@
+{
+  "data": [
+    {
+      "name": "Tarım Ürünleri Üretici Fiyat Endeksi",
+      "period": "Eylül 2026",
+      "url": "/tr/press/57972",
+      "date": "2026-10-14T10:00:00",
+      "type": "Haber Bülteni",
+      "typeId": 1
+    },
+    {
+      "name": "Dış Ticaret Endeksleri",
+      "period": "Ağustos 2026",
+      "url": "/tr/press/58257",
+      "date": "2026-10-13T10:00:00",
+      "type": "Haber Bülteni",
+      "typeId": 1
+    },
+    {
+      "name": "Tüketici fiyat endeksi ve değişim oranları",
+      "period": "2026-09",
+      "url": "https://databrowser2.tuik.gov.tr/example",
+      "date": "2026-10-05T10:00:00",
+      "type": "Tablolar ve Grafikler",
+      "typeId": 2
+    }
+  ],
+  "isError": false,
+  "message": "ok"
+}

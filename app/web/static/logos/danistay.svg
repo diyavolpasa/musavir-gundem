@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 88" role="img" aria-labelledby="title">
+  <title id="title">Danıştay</title>
+  <rect width="260" height="88" rx="12" fill="#fff"/>
+  <circle cx="44" cy="44" r="30" fill="#40aead"/>
+  <path d="M27 35h34L44 22 27 35Zm4 5h5v19h-5V40Zm11 0h5v19h-5V40Zm11 0h5v19h-5V40ZM26 64h36v5H26v-5Z" fill="#fff"/>
+  <text x="84" y="54" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#34495e">DANIŞTAY</text>
+</svg>

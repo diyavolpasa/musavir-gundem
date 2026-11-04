@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 68" role="img" aria-label="T.C. Ticaret Bakanlığı">
+  <rect width="196" height="68" rx="8" fill="#fff"/>
+  <rect x="6" y="6" width="48" height="56" rx="7" fill="#9e1b32"/>
+  <path d="M18 42h24M21 39V25h18v14M25 25v-5h10v5M27 31h2M33 31h2M27 36h2M33 36h2" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/>
+  <g fill="#171b18" font-family="Arial, sans-serif" font-weight="700">
+    <text x="64" y="29" font-size="12" letter-spacing="1.2">T.C.</text>
+    <text x="64" y="48" font-size="15" letter-spacing=".3">TİCARET BAKANLIĞI</text>
+  </g>
+</svg>

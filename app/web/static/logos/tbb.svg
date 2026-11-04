@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 56" role="img" aria-label="Türkiye Bankalar Birliği">
+  <rect width="180" height="56" rx="8" fill="#fff"/>
+  <g fill="#0068a9">
+    <path d="M12 42V18h5v24zm9 0V12h5v30zm9 0V22h5v20zm9 0V8h5v34z"/>
+    <path d="M9 44h38v3H9z"/>
+    <text x="55" y="29" font-family="Arial, sans-serif" font-size="19" font-weight="700">TBB</text>
+    <text x="55" y="43" font-family="Arial, sans-serif" font-size="8.2" font-weight="600">TÜRKİYE BANKALAR BİRLİĞİ</text>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+{
+  "status": 200,
+  "statusMessage": "Ok",
+  "resultContainer": {
+    "content": [
+      {
+        "id": 0,
+        "type": 2,
+        "title": "TAKSİ MALİ CİHAZLARDAN DÜZENLENECEK FİŞ, E-BELGE VE RAPOR FORMATLARI TEKNİK KILAVUZU (SÜRÜM 2.0) YAYIMLANMIŞTIR",
+        "description": "<p>Taksi Mali Cihazlardan düzenlenecek fiş, e-Belge ve raporların formatını belirleyen teknik kılavuz yayımlanmıştır.</p>",
+        "startdate": "2026-08-17T00:00:00",
+        "url": "https://dijital.gib.gov.tr/duyurular#0/6qB1D6ABpioSrseYqRbW",
+        "slug": null,
+        "summary": "Taksi Mali Cihazlardan düzenlenecek fiş, e-Belge ve raporların formatını belirleyen teknik kılavuz yayımlanmıştır."
+      },
+      {
+        "id": 18001,
+        "type": 2,
+        "title": "Dijital Vergi Dairesi Sistem Bakımı",
+        "description": "<p>Sistem bakımı yapılacaktır.</p>",
+        "startdate": "2026-08-10T10:00:00",
+        "url": null,
+        "slug": "18001_sistem_bakimi",
+        "summary": "Sistem bakımı yapılacaktır."
+      }
+    ]
+  }
+}

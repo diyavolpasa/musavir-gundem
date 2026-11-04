@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 68" role="img" aria-label="Sanayi ve Teknoloji Bakanlığı">
+  <rect width="196" height="68" rx="8" fill="#fff"/>
+  <circle cx="31" cy="34" r="25" fill="#b51f2e"/>
+  <path d="M31 15l4.8 10.7 11.7-1.2-8.8 7.8 6 10.2-10.2-5.8L31 48l-3.5-11.3-10.2 5.8 6-10.2-8.8-7.8 11.7 1.2z" fill="#fff"/>
+  <g fill="#171b18" font-family="Arial, sans-serif" font-weight="700">
+    <text x="65" y="28" font-size="11">T.C. SANAYİ VE</text>
+    <text x="65" y="47" font-size="15" fill="#b51f2e">TEKNOLOJİ</text>
+  </g>
+</svg>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Müşavir Gündem{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/app.css') }}?v=13">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <p class="eyebrow">MALİ GÜNDEM</p>
+        <h1>Gündem Takip Merkezi</h1>
+      </div>
+      <div class="account-area">
+        {% if current_user %}
+        <div class="account-copy"><strong>{{ current_user.display_name }}</strong><span>{% if current_user.role == 'admin' %}Yönetici{% else %}Salt okunur{% endif %}</span></div>
+        <form method="post" action="/logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="logout-button">Çıkış</button>
+        </form>
+        {% endif %}
+        <span class="version">v{{ version }}</span>
+      </div>
+    </header>
+    <nav class="main-nav" aria-label="Ana menü">
+      <a href="/" class="{% if active_page == 'today' %}active{% endif %}">Bugün</a>
+      <a href="/items" class="{% if active_page == 'items' %}active{% endif %}">Tüm Kayıtlar</a>
+      <a href="/search" class="{% if active_page == 'search' %}active{% endif %}">Arama</a>
+      <a href="/trends" class="{% if active_page == 'trends' %}active{% endif %}">Google Trends</a>
+      <a href="/indicators" class="{% if active_page == 'indicators' %}active{% endif %}">Veri Merkezi</a>
+      <a href="/calendar" class="{% if active_page == 'calendar' %}active{% endif %}">Mali Takvim</a>
+      <a href="/sources" class="{% if active_page == 'sources' %}active{% endif %}">Kaynaklar</a>
+      {% if can_manage %}<a href="/runs" class="{% if active_page == 'runs' %}active{% endif %}">Çalışmalar</a>{% endif %}
+      {% if can_manage %}<a href="/data-quality" class="{% if active_page == 'data-quality' %}active{% endif %}">Veri Kalitesi</a>{% endif %}
+      {% if can_manage %}<a href="/notifications" class="{% if active_page == 'notifications' %}active{% endif %}">Bildirimler{% if global_alerts %}<span class="nav-alert-count">{{ global_alerts|length }}</span>{% endif %}</a>{% endif %}
+      {% if can_manage %}<a href="/maintenance" class="{% if active_page == 'maintenance' %}active{% endif %}">Bakım</a>{% endif %}
+    </nav>
+    <main>
+      {% if global_alerts %}
+      <section class="global-alert-banner" role="alert">
+        <div><strong>{{ global_alerts|length }} kaynak uyarısı açık</strong><span>{{ global_alerts[0][1].name }}{% if global_alerts|length > 1 %} ve {{ global_alerts|length - 1 }} kaynak daha{% endif %}</span></div>
+        <a href="/sources">Ayrıntıları gör</a>
+      </section>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <script src="{{ url_for('static', path='/app.js') }}?v=8"></script>
+  </body>
+</html>
+

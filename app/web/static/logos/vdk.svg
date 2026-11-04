@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 68" role="img" aria-label="Vergi Denetim Kurulu">
+  <rect width="196" height="68" rx="8" fill="#fff"/>
+  <circle cx="31" cy="34" r="25" fill="#861f41"/>
+  <path d="M20 23h22M23 23v22h16V23M27 30h8M27 36h8" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"/>
+  <g fill="#171b18" font-family="Arial, sans-serif" font-weight="700">
+    <text x="65" y="27" font-size="11">VERGİ DENETİM</text>
+    <text x="65" y="50" font-size="21" fill="#861f41">KURULU</text>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 88" role="img" aria-labelledby="title">
+  <title id="title">Meslek Medyası</title>
+  <rect width="260" height="88" rx="12" fill="#fff"/>
+  <rect x="17" y="17" width="56" height="54" rx="9" fill="#174b3c"/>
+  <path d="M27 29h36v6H27zm0 12h16v19H27zm22 0h14v6H49zm0 12h14v7H49z" fill="#fff"/>
+  <text x="85" y="39" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#174b3c">MESLEK</text>
+  <text x="85" y="62" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#e43b44">MEDYASI</text>
+</svg>

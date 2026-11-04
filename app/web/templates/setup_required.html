@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>İlk kullanıcı gerekli · Müşavir Gündem</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/app.css') }}?v=6">
+  </head>
+  <body class="auth-page">
+    <main class="auth-shell">
+      <section class="auth-card auth-card-wide">
+        <p class="eyebrow">GÜVENLİ KURULUM</p>
+        <h1>İlk yönetici hesabını oluşturun</h1>
+        <p class="auth-description">Gündem verileri, bir yönetici hesabı oluşturulana kadar erişime kapalıdır.</p>
+        <pre><code>&amp; ".\.venv\Scripts\python.exe" -m app user-add volkan --role admin --display-name "Volkan"</code></pre>
+        <p class="auth-hint">Komut şifreyi iki kez güvenli biçimde sorar. Hesabı oluşturduktan sonra bu sayfayı yenileyin.</p>
+        <a class="button-secondary" href="/login">Giriş sayfasına dön</a>
+        <p class="auth-version">v{{ version }}</p>
+      </section>
+    </main>
+  </body>
+</html>

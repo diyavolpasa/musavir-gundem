@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 48" role="img" aria-label="Kaynak">
+  <rect width="96" height="48" rx="8" fill="#eef3ef"/>
+  <circle cx="24" cy="24" r="12" fill="#39755c"/>
+  <path d="M18 24h12M24 18v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <text x="43" y="29" fill="#173f32" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">KAYNAK</text>
+</svg>
+

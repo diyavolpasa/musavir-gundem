@@ -1,0 +1,16 @@
+MÜŞAVİR GÜNDEM - ÜÇÜNCÜ TARAF BİLDİRİMLERİ
+================================================
+
+Bu dağıtım Cloudflare'ın cloudflared yazılımını içerir.
+cloudflared, Apache License 2.0 kapsamında dağıtılmaktadır.
+
+Kaynak kodu ve lisans:
+https://github.com/cloudflare/cloudflared
+https://github.com/cloudflare/cloudflared/blob/master/LICENSE
+
+Uygulamanın Python bağımlılıkları kendi açık kaynak lisansları kapsamında
+paketlenmiştir. Başlıca bileşenler: Python, FastAPI, Starlette, Uvicorn,
+SQLAlchemy, APScheduler, Jinja2, HTTPX, PyYAML, platformdirs, pystray ve Pillow.
+
+İlgili lisans metinleri ve proje bağlantıları Python Package Index (PyPI)
+üzerindeki paket sayfalarında bulunabilir: https://pypi.org/

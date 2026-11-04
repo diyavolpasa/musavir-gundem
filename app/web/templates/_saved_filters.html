@@ -1,0 +1,66 @@
+{% if current_user %}
+<section class="saved-filter-panel">
+  <div class="saved-filter-heading">
+    <div>
+      <h3>Kayıtlı filtreler</h3>
+      <p>Bu filtreler yalnızca sizin hesabınızda görünür.</p>
+    </div>
+    <form
+      class="saved-filter-create"
+      method="post"
+      action="/filters/save"
+      data-save-filter
+      data-filter-form-id="{{ filter_form_id }}"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="page_scope" value="{{ filter_page_scope }}">
+      <input type="hidden" name="source_codes" value="{{ selected_sources|join(',') }}" data-saved-sources>
+      <input type="hidden" name="hide_calendars" value="{% if hide_calendars %}true{% else %}false{% endif %}" data-saved-calendars>
+      <input type="hidden" name="event_status" value="{{ selected_event_status }}" data-saved-event-status>
+      <input type="hidden" name="date_from" value="{{ date_from|default('') or '' }}" data-saved-date-from>
+      <input type="hidden" name="date_to" value="{{ date_to|default('') or '' }}" data-saved-date-to>
+      <label class="saved-filter-name">
+        <span>Filtre adı</span>
+        <input type="text" name="filter_name" maxlength="80" placeholder="Örn. Sadece vergi kaynakları" required>
+      </label>
+      <label class="saved-filter-default-choice">
+        <input type="checkbox" name="make_default" value="true">
+        <span>Varsayılan yap</span>
+      </label>
+      <button type="submit">Mevcut seçimi kaydet</button>
+    </form>
+  </div>
+
+  {% if saved_filters %}
+  <div class="saved-filter-list">
+    {% for item in saved_filters %}
+    <div class="saved-filter-item{% if item.id == selected_saved_filter %} selected{% endif %}">
+      <a href="/filters/{{ item.id }}/apply" class="saved-filter-apply">
+        <strong>{{ item.name }}</strong>
+        <span>
+          {% if item.source_codes %}{{ item.source_codes|length }} kaynak{% else %}Tüm kaynaklar{% endif %}
+          {% if item.hide_calendars %} · Takvimler kapalı{% endif %}
+          {% if item.event_status != 'all' %} · {{ item.event_status|status_label }}{% endif %}
+          {% if item.page_scope == 'items' and (item.date_from or item.date_to) %}
+            · {{ item.date_from or 'Başlangıç yok' }} – {{ item.date_to or 'Bugün' }}
+          {% endif %}
+        </span>
+      </a>
+      {% if item.is_default %}
+      <span class="saved-filter-default-badge">Varsayılan</span>
+      {% else %}
+      <form method="post" action="/filters/{{ item.id }}/default">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="saved-filter-action">Varsayılan yap</button>
+      </form>
+      {% endif %}
+      <form method="post" action="/filters/{{ item.id }}/delete">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="saved-filter-delete" aria-label="{{ item.name }} filtresini sil">Sil</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}

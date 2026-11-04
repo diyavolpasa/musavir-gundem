@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Bildirimler · Müşavir Gündem{% endblock %}
+{% block content %}
+  <section class="page-heading">
+    <div><p class="section-kicker">UYARI MERKEZİ</p><h2>Bildirimler</h2><p>Kaynak arızaları, e-posta uyarıları ve sabah gündem özeti</p></div>
+  </section>
+
+  {% if notice == 'saved' %}<section class="scan-notice"><strong>Bildirim ayarları kaydedildi.</strong></section>{% endif %}
+  {% if notice == 'test-sent' %}<section class="scan-notice"><strong>Test e-postası gönderildi.</strong></section>{% endif %}
+  {% if notice == 'test-failed' %}<section class="alert-panel"><div><strong>Test e-postası gönderilemedi.</strong><span>SMTP bilgilerini, parolayı ve uygulama logunu kontrol edin.</span></div></section>{% endif %}
+  {% if notice == 'digest-sent' %}<section class="scan-notice"><strong>Sabah özeti şimdi gönderildi.</strong></section>{% endif %}
+  {% if notice == 'digest-failed' %}<section class="alert-panel"><div><strong>Sabah özeti gönderilemedi.</strong><span>E-posta yapılandırmasını kontrol edin.</span></div></section>{% endif %}
+
+  <section class="notification-layout">
+    <form method="post" action="/notifications/settings" class="panel notification-settings-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="panel-heading"><h2>Bildirim ayarları</h2><p>Parola veritabanında tutulmaz</p></div>
+      <label class="setting-toggle"><input type="checkbox" name="in_app_enabled" {% if settings.in_app_enabled %}checked{% endif %}><span><strong>Uygulama içi uyarılar</strong><small>Açık kaynak hatalarını bütün sayfalarda gösterir.</small></span></label>
+      <label class="setting-toggle"><input type="checkbox" name="email_enabled" {% if settings.email_enabled %}checked{% endif %}><span><strong>E-posta uyarıları</strong><small>Uyarı açıldığında ve kaynak düzeldiğinde bir kez gönderir.</small></span></label>
+      <label class="setting-toggle"><input type="checkbox" name="digest_enabled" {% if settings.digest_enabled %}checked{% endif %}><span><strong>Sabah gündem özeti</strong><small>Son 24 saatin önemli olayları ile açık kaynak uyarılarını gönderir.</small></span></label>
+      <div class="notification-fields">
+        <label><span>Alıcı e-posta</span><input type="email" name="recipient_email" value="{{ settings.recipient_email or '' }}" placeholder="ornek@firma.com"></label>
+        <label><span>Gönderen e-posta</span><input type="email" name="sender_email" value="{{ settings.sender_email or '' }}" placeholder="uyari@firma.com"></label>
+        <label><span>SMTP sunucusu</span><input type="text" name="smtp_host" value="{{ settings.smtp_host or '' }}" placeholder="smtp.office365.com"></label>
+        <label><span>SMTP portu</span><input type="number" name="smtp_port" min="1" max="65535" value="{{ settings.smtp_port }}"></label>
+        <label><span>SMTP kullanıcı adı</span><input type="text" name="smtp_username" value="{{ settings.smtp_username or '' }}" autocomplete="username"></label>
+        <label><span>Özet saati</span><input type="number" name="digest_hour" min="0" max="23" value="{{ settings.digest_hour }}"><small>Türkiye saati</small></label>
+      </div>
+      <label class="setting-toggle compact"><input type="checkbox" name="smtp_use_tls" {% if settings.smtp_use_tls %}checked{% endif %}><span><strong>TLS kullan</strong></span></label>
+      <div class="password-status {% if smtp_password_configured %}configured{% endif %}">
+        <strong>SMTP parolası: {% if smtp_password_configured %}tanımlı{% else %}tanımlı değil{% endif %}</strong>
+        <span>Windows kullanıcı ortam değişkeni: <code>{{ smtp_password_env }}</code></span>
+      </div>
+      <div class="notification-actions"><button type="submit">Ayarları kaydet</button></div>
+    </form>
+
+    <aside class="panel notification-side-panel">
+      <div class="panel-heading"><h2>Gönderim testi</h2><p>Kayıttan sonra deneyin</p></div>
+      <p>SMTP parolasını PowerShell'de bir kez tanımlayın:</p>
+      <code class="command-example">[Environment]::SetEnvironmentVariable('{{ smtp_password_env }}', 'PAROLANIZ', 'User')</code>
+      <p class="muted">Ardından uygulamayı kapatıp yeniden açın.</p>
+      <form method="post" action="/notifications/test"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="button-secondary">Test e-postası gönder</button></form>
+      <form method="post" action="/notifications/digest"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="button-secondary">Özeti şimdi gönder</button></form>
+    </aside>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><h2>Kaynak kapsamı</h2><p>{{ sources|length }} kaynak · Seçimleri Kaynaklar sayfasından değiştirebilirsiniz</p></div>
+    <div class="notification-source-list">
+      {% for source in sources %}<div><img src="{{ source_logo(source.code) }}" alt=""><span>{{ source.name }}</span><strong class="{% if source_preferences[source.id] %}enabled{% endif %}">{% if source_preferences[source.id] %}Bildirim açık{% else %}Kapalı{% endif %}</strong></div>{% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><h2>Son e-posta denemeleri</h2><p>En yeni 25 kayıt</p></div>
+    {% if deliveries %}<div class="table-wrap"><table><thead><tr><th>Kaynak</th><th>Olay</th><th>Durum</th><th>Deneme</th><th>Zaman</th></tr></thead><tbody>
+      {% for delivery, alert, source in deliveries %}<tr><td>{{ source.name }}</td><td>{% if delivery.event_type == 'opened' %}Uyarı açıldı{% else %}Kaynak düzeldi{% endif %}</td><td>{{ delivery.status }}</td><td>{{ delivery.attempts }}</td><td>{{ delivery.sent_at|tr_datetime }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="empty">Henüz e-posta gönderim kaydı yok.</p>{% endif %}
+  </section>
+{% endblock %}

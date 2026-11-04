@@ -1,0 +1,83 @@
+{% if event_cards is defined and event_cards is not none %}
+  {% if event_cards %}
+  <div class="event-list">
+    {% for card in event_cards %}
+    {% set event = card.event %}
+    {% set document = card.document %}
+    {% set source = card.source %}
+    <article class="event-card event-{{ event.importance }}">
+      <div class="event-score" title="Kaynak {{ event.score_components.source }} · Konu {{ event.score_components.topic }} · Trend {{ event.score_components.trend }} · Aciliyet {{ event.score_components.urgency }} · Teyit {{ event.score_components.confirmation }}">
+        <strong>{{ event.score }}</strong><span>PUAN</span>
+      </div>
+      <div class="event-body">
+        <div class="event-meta">
+          <span class="event-importance importance-{{ event.importance }}">
+            {% if event.importance == 'urgent' %}Önemli{% elif event.importance == 'important' %}Gündemde{% else %}İzlemede{% endif %}
+          </span>
+          <span>{{ event.category|replace('-', ' ') }}</span>
+          <span>{{ event.source_count }} kaynak · {{ event.document_count }} kayıt</span>
+          <span class="event-workflow workflow-{{ event.status }}">{{ event.status|status_label }}</span>
+          <time datetime="{{ event.published_at }}">{{ event.published_at|tr_datetime }}</time>
+        </div>
+        <h3><a href="{{ document.url }}" target="_blank" rel="noopener">{{ event.title }}</a></h3>
+        {% if document.summary_one_line %}<p>{{ document.summary_one_line }}</p>{% endif %}
+        <div class="event-primary-source">
+          <img src="{{ source_logo(source.code) }}" alt="">
+          <span>Ana kaynak: {{ source.name }}</span>
+        </div>
+        {% if can_manage %}
+        <form class="event-workflow-form" method="post" action="/events/{{ event.id }}/status">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="next" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
+          <label for="event-status-{{ event.id }}">İş akışı</label>
+          <select id="event-status-{{ event.id }}" name="status"><option value="new" {% if event.status == 'new' %}selected{% endif %}>Yeni</option><option value="seen" {% if event.status == 'seen' %}selected{% endif %}>Görüldü</option><option value="important" {% if event.status == 'important' %}selected{% endif %}>Önemli</option><option value="skipped" {% if event.status == 'skipped' %}selected{% endif %}>Atlandı</option></select>
+          <button type="submit" class="button-secondary compact">Kaydet</button>
+        </form>
+        {% endif %}
+        {% if card.entries|length > 1 %}
+        <details class="event-evidence">
+          <summary>Bağlı {{ card.entries|length }} kaydı göster</summary>
+          <div>
+            {% for linked_document, linked_source in card.entries %}
+            <a href="{{ linked_document.url }}" target="_blank" rel="noopener">
+              <img src="{{ source_logo(linked_source.code) }}" alt="">
+              <span><b>{{ linked_source.name }}</b>{{ linked_document.title }}</span>
+              <time>{{ linked_document.published_at|tr_datetime }}</time>
+            </a>
+            {% endfor %}
+          </div>
+        </details>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>Bu filtreye uygun olay bulunamadı.</strong>
+    <p>Kaynaklar çalışmaya devam ediyor; farklı bir tarih veya kaynak seçebilirsiniz.</p>
+  </div>
+  {% endif %}
+{% elif documents %}
+<div class="document-list">
+  {% for document, source in documents %}
+  <article class="document-card">
+    <img class="source-logo" src="{{ source_logo(source.code) }}" alt="{{ source.name }} logosu">
+    <div class="document-body">
+      <div class="document-meta">
+        <span>{{ source.name }}</span>
+        <time datetime="{{ document.published_at }}">{{ document.published_at|tr_datetime }}</time>
+      </div>
+      <h3><a href="{{ document.url }}" target="_blank" rel="noopener">{{ document.title }}</a></h3>
+      {% if document.summary_one_line %}<p>{{ document.summary_one_line }}</p>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <strong>Bu filtreye uygun kayıt bulunamadı.</strong>
+  <p>Kaynaklar çalışmaya devam ediyor; farklı bir tarih veya kaynak seçebilirsiniz.</p>
+</div>
+{% endif %}
+

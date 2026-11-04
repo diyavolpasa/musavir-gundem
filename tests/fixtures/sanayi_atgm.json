@@ -1,0 +1,32 @@
+[
+  {
+    "did": "arge-vergi-istisnasi",
+    "type": 1,
+    "fileName": "-",
+    "pageContent": {
+      "title": "Ar-Ge Merkezi Vergi İstisnası",
+      "body": "<p>Ar-Ge merkezleri için vergi ve sigorta primi desteği hakkında duyuru.</p>"
+    },
+    "date": "03.10.2026",
+    "text": "Ar-Ge Merkezi Vergi İstisnası Güncellendi"
+  },
+  {
+    "did": "arge-tanitim-toplantisi",
+    "type": 2,
+    "fileName": "files/docs/announcement/toplanti.pdf",
+    "pageContent": null,
+    "date": "01.10.2026",
+    "text": "Ar-Ge Merkezi Tanıtım Toplantısı"
+  },
+  {
+    "did": "personel-alimi",
+    "type": 1,
+    "fileName": "-",
+    "pageContent": {
+      "title": "Personel Alımı",
+      "body": "Ar-Ge birimi personel alımı yapacaktır."
+    },
+    "date": "30.09.2026",
+    "text": "Ar-Ge Personel Alımı Duyurusu"
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "status": 200,
+  "statusMessage": "Ok",
+  "resultContainer": {
+    "content": [
+      {
+        "id": 0,
+        "type": 2,
+        "title": "GELİR VE KURUMLAR VERGİSİ MÜKELLEFLERİ İÇİN GEÇİCİ VERGİ BEYANNAMELERİ E-BEYAN’DA UYGULAMAYA AÇILDI",
+        "description": "<p>Geçici vergi beyannameleri e-Beyan uygulamasında kullanıma açılmıştır.</p>",
+        "startdate": "2026-10-01T00:00:00",
+        "url": "https://dijital.gib.gov.tr/duyurular#0/eQx79qAB_xjwdvFO6cd7",
+        "slug": null,
+        "summary": "Geçici vergi beyannameleri e-Beyan uygulamasında kullanıma açılmıştır."
+      },
+      {
+        "id": 0,
+        "type": 2,
+        "title": "MUHTASAR VE PRİM HİZMET BEYANNAMELERİNDE DEĞİŞİKLİK",
+        "description": "<p>Beyanname Düzenleme Programının güncellenmesi gerekmektedir.</p>",
+        "startdate": "2026-07-03T00:00:00",
+        "url": "https://dijital.gib.gov.tr/duyurular#0/bdp-update",
+        "slug": null,
+        "summary": "Beyanname Düzenleme Programının güncellenmesi gerekmektedir."
+      },
+      {
+        "id": 0,
+        "type": 2,
+        "title": "GELİR VERGİSİ BEYAN DÖNEMİ BAŞLADI",
+        "description": "<p>Beyannamelerin son verilme tarihi 31 Marttır.</p>",
+        "startdate": "2026-03-01T00:00:00",
+        "url": "https://dijital.gib.gov.tr/duyurular#0/filing-period",
+        "slug": null,
+        "summary": "Beyannamelerin son verilme tarihi 31 Marttır."
+      },
+      {
+        "id": 0,
+        "type": 2,
+        "title": "DEFTER-BEYAN SİSTEMİ PLANLI BAKIM DUYURUSU",
+        "description": "<p>Defter-Beyan Sisteminde bakım çalışması yapılacaktır.</p>",
+        "startdate": "2026-02-14T00:00:00",
+        "url": "https://dijital.gib.gov.tr/duyurular#0/defter-beyan",
+        "slug": null,
+        "summary": "Defter-Beyan Sisteminde bakım çalışması yapılacaktır."
+      }
+    ]
+  }
+}

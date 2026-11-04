@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Google Trends · Müşavir Gündem{% endblock %}
+{% block content %}
+  <section class="page-heading trends-heading">
+    <div>
+      <p class="section-kicker">BAĞIMSIZ GÜNDEM SİNYALİ</p>
+      <h2>Google Trends — İş &amp; Finans</h2>
+      <p>Türkiye · Son 24 saatin yükselen aramaları; her tarama geçmişe kaydedilir.</p>
+    </div>
+    {% if can_manage %}
+    <form method="post" action="/actions/collect-trends">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit">Şimdi güncelle</button>
+    </form>
+    {% endif %}
+  </section>
+
+  {% if collection_notice == 'success' %}
+  <section class="scan-notice"><strong>Google Trends güncellendi.</strong><p>Yeni anlık görüntü geçmişe eklendi.</p></section>
+  {% elif collection_notice == 'failed' %}
+  <section class="alert-panel"><div><strong>Google Trends güncellenemedi.</strong><span>Hata kayda alındı; son başarılı veriler gösteriliyor.</span></div></section>
+  {% endif %}
+  {% if latest_run and latest_run.status == 'failed' %}
+  <section class="alert-panel">
+    <div><strong>Son otomatik tarama başarısız oldu.</strong><span>{{ latest_run.captured_at|tr_datetime }}</span></div>
+    {% if can_manage %}<p class="trend-error">{{ latest_run.error_kind }}: {{ latest_run.error_message }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="filter-panel trends-filter">
+    <form method="get" action="/trends">
+      <div class="field trend-search-field">
+        <label for="trend-query">Kelime veya ilgili arama</label>
+        <input id="trend-query" type="search" name="q" value="{{ query }}" placeholder="Örn. banka">
+      </div>
+      <div class="field"><label for="trend-date-from">Başlangıç</label><input id="trend-date-from" type="date" name="date_from" value="{{ date_from or '' }}"></div>
+      <div class="field"><label for="trend-date-to">Bitiş</label><input id="trend-date-to" type="date" name="date_to" value="{{ date_to or '' }}"></div>
+      <button type="submit">Ara</button>
+      <a class="button-secondary" href="/trends">Temizle</a>
+    </form>
+    <div class="quick-filters">
+      <span>Hızlı seçim:</span>
+      <a href="/trends?date_from={{ today }}&date_to={{ today }}{% if query %}&q={{ query|urlencode }}{% endif %}">Bugün</a>
+      <a href="/trends?date_from={{ week_ago }}&date_to={{ today }}{% if query %}&q={{ query|urlencode }}{% endif %}">Son 7 gün</a>
+      <a href="/trends?date_from={{ month_ago }}&date_to={{ today }}{% if query %}&q={{ query|urlencode }}{% endif %}">Son 30 gün</a>
+    </div>
+    {% if filter_error %}<p class="form-error">{{ filter_error }}</p>{% endif %}
+  </section>
+
+  <section class="summary-grid trends-summary">
+    <article><strong>{{ latest_success.items_found if latest_success else 0 }}</strong><span>Son listedeki trend</span></article>
+    <article><strong>{{ rows|length }}</strong><span>{% if query or date_from or date_to %}Eşleşen geçmiş kayıt{% else %}Gösterilen kayıt{% endif %}</span></article>
+    <article><strong>{{ capture_day_count }}</strong><span>Sonuç bulunan gün</span></article>
+    <article><strong>{{ peak_volume|trend_volume if peak_volume else '—' }}</strong><span>Sonuçlardaki en yüksek hacim</span></article>
+  </section>
+
+  <section class="panel trends-panel">
+    <div class="panel-heading">
+      <h2>{% if query %}“{{ query }}” geçmişi{% else %}Trendler{% endif %}</h2>
+      <p>{% if latest_success and not query and not date_from and not date_to %}Son görüntü: {{ latest_success.captured_at|tr_datetime }}{% else %}Toplam {{ stored_count }} gözlem saklanıyor{% endif %}</p>
+    </div>
+    {% if rows %}
+    <div class="table-wrap">
+      <table class="trends-table">
+        <thead><tr><th>Trend</th><th>Hacim</th><th>Artış</th><th>Başlangıç</th><th>Durum</th><th>İlgili aramalar</th><th>Kaydedilme</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td><a class="trend-query" href="/trends?q={{ row.query|urlencode }}">{{ row.query }}</a></td>
+            <td>{{ row.search_volume|trend_volume }}</td>
+            <td>{{ row.growth_percent|trend_growth }}</td>
+            <td>{{ row.started_at|tr_datetime }}</td>
+            <td>{% if row.status == 'active' %}<span class="status status-healthy">Aktif</span>{% else %}<span class="status status-unknown">Sona erdi</span><small>{{ row.ended_at|tr_datetime }}</small>{% endif %}</td>
+            <td class="trend-related">{{ row.related_queries|join(', ') if row.related_queries else '—' }}</td>
+            <td>{{ row.captured_at|tr_datetime }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><strong>{% if latest_success %}Bu filtreye uygun trend bulunamadı.{% else %}Henüz Google Trends verisi toplanmadı.{% endif %}</strong><p>{% if not latest_success and can_manage %}İlk görüntüyü almak için “Şimdi güncelle” düğmesini kullanın.{% else %}Kelimeyi veya tarih aralığını değiştirerek tekrar deneyin.{% endif %}</p></div>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{
+  "status": 200,
+  "statusMessage": "Ok",
+  "resultContainer": {
+    "content": [
+      {
+        "id": 0,
+        "type": 2,
+        "title": "E-DEFTER VE BERAT DOSYALARININ YÜKLENEBİLMESİNE İLİŞKİN DUYURU",
+        "description": "<p>e-Defterlerin ve berat dosyalarının dönem bazında yüklenebilmesine ilişkin açıklamadır.</p>",
+        "startdate": "2026-01-20T00:00:00",
+        "url": "https://dijital.gib.gov.tr/duyurular#0/sPuB25sBcbBXlkCvcV7J",
+        "slug": null,
+        "summary": "e-Defterlerin ve berat dosyalarının dönem bazında yüklenebilmesine ilişkin açıklamadır."
+      },
+      {
+        "id": 0,
+        "type": 2,
+        "title": "DEFTER-BEYAN SİSTEMİ DUYURUSU",
+        "description": "<p>Defter-Beyan Sistemindeki bakım çalışmasıdır.</p>",
+        "startdate": "2026-01-19T00:00:00",
+        "url": "https://dijital.gib.gov.tr/duyurular#0/not-eledger",
+        "slug": null,
+        "summary": "Defter-Beyan Sistemindeki bakım çalışmasıdır."
+      }
+    ]
+  }
+}

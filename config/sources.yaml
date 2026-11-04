@@ -1,0 +1,898 @@
+# Gerçek kaynaklar, ilgili siteler incelendikçe buraya doğrulanmış bilgilerle eklenecek.
+- code: demo
+  name: Altyapı Kontrol Kaynağı
+  enabled: false
+  priority: P3
+  category: sistem
+  type: demo
+  logo: source-generic.svg
+  schedule: null
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: gib_duyuru
+  name: GİB Güncel Duyurular
+  enabled: true
+  priority: P1
+  category: vergi
+  type: gib_announcements_api
+  logo: gib.svg
+  archive_url: https://gib.gov.tr/duyuru-arsivi/guncel
+  api_url: https://gib.gov.tr/api/gibportal/duyuru/listPublish
+  page_size: 20
+  schedule: "0 8-20/2 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: gib_mevzuat
+  name: GİB Yeni Eklenen Mevzuat
+  enabled: true
+  priority: P1
+  category: mevzuat
+  type: gib_legislation_api
+  logo: gib.svg
+  archive_url: https://gib.gov.tr/mevzuat
+  api_url: https://gib.gov.tr/api/gibportal/search/mevzuatLastAdded
+  schedule: "10 8-20/2 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: mevzuat
+  name: Mevzuat Bilgi Sistemi Yeni Kanunlar
+  enabled: true
+  priority: P1
+  category: mevzuat
+  type: mevzuat_updates_api
+  logo: mevzuat.svg
+  archive_url: https://www.mevzuat.gov.tr/#kanunlar
+  root_url: https://www.mevzuat.gov.tr/
+  api_url: https://www.mevzuat.gov.tr/Anasayfa/MevzuatDatatable
+  max_items: 25
+  schedule: "15 8-20/2 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: kvkk
+  name: KVKK Duyuru ve Kurul Kararları
+  enabled: true
+  priority: P1
+  category: uyum
+  type: kvkk_updates_html
+  logo: kvkk.svg
+  archive_url: https://www.kvkk.gov.tr/Icerik/2015/Duyurular
+  list_url: https://www.kvkk.gov.tr/Icerik/2015/Duyurular
+  max_items: 20
+  excluded_title_terms:
+    - sınav
+    - personel alımı
+    - görevde yükselme
+    - uzman yardımcılığı
+  schedule: "35 8-20/2 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: ticaret
+  name: Ticaret Bakanlığı Duyuruları
+  enabled: true
+  priority: P1
+  category: ticaret
+  type: ticaret_updates_html
+  logo: ticaret.svg
+  archive_url: https://ticaret.gov.tr/duyurular
+  home_url: https://ticaret.gov.tr/
+  excluded_title_terms:
+    - sınav
+    - personel alımı
+    - sözleşmeli bilişim personeli
+    - uzman yardımcılığı
+  schedule: "45 8-20/2 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: csgb_uigm
+  name: ÇSGB Uluslararası İşgücü Duyuruları
+  enabled: true
+  priority: P1
+  category: calisma-izni
+  type: csgb_uigm_updates_html
+  logo: csgb.svg
+  archive_url: https://www.csgb.gov.tr/uigm/duyurular
+  list_url: https://www.csgb.gov.tr/uigm/duyurular
+  max_items: 20
+  excluded_title_terms:
+    - ihale
+    - mal alımı
+    - hizmet alımı
+    - danışmanlık hizmet
+    - kurum içi eğitim
+  schedule: "55 8-20/2 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: iskur
+  name: İŞKUR Teşvik ve Destek Duyuruları
+  enabled: true
+  priority: P2
+  category: istihdam-destek
+  type: iskur_updates_html
+  logo: iskur.svg
+  archive_url: https://www.iskur.gov.tr/duyurular/
+  list_url: https://www.iskur.gov.tr/duyurular/
+  page_count: 2
+  max_items: 20
+  excluded_title_terms:
+    - ihale
+    - alımı
+    - alım işi
+    - sonuç ilanı
+    - sonuç bildirimi
+    - zeyilname
+    - tadilat
+    - tefrişat
+  schedule: "50 9 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: kosgeb
+  name: KOSGEB Destek ve Başvuru Duyuruları
+  enabled: true
+  priority: P2
+  category: kobi-destek
+  type: kosgeb_updates_html
+  logo: kosgeb.svg
+  archive_url: https://www.kosgeb.gov.tr/site/tr/genel/arama?ara=destek
+  search_url: https://www.kosgeb.gov.tr/site/tr/genel/arama
+  query: destek
+  max_items: 10
+  excluded_categories:
+    - Slider
+  excluded_title_terms:
+    - personel alımı
+    - elemanı alımı
+    - sözleşmeli personel
+    - sınav sonucu
+    - ihale
+  schedule: "20 10 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: tubitak
+  name: TÜBİTAK Sanayi ve KOBİ Destek Çağrıları
+  enabled: true
+  priority: P2
+  category: arge-destek
+  type: tubitak_updates_html
+  logo: tubitak.svg
+  archive_url: https://tubitak.gov.tr/tr/duyuru
+  list_url: https://tubitak.gov.tr/tr/duyuru
+  max_items: 15
+  included_terms:
+    - kobi
+    - sanayi
+    - girişim
+    - yatırım
+    - işletme
+    - teydeb
+    - ar-ge
+    - bigg
+    - eureka
+    - 1501
+    - 1507
+    - 1511
+    - 1707
+    - 1812
+    - 1832
+  excluded_title_terms:
+    - personel alımı
+    - sınav sonucu
+  schedule: "40 10 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: sanayi_tesvik
+  name: Sanayi Bakanlığı Vergi ve Teşvik Duyuruları
+  enabled: true
+  priority: P2
+  category: yatirim-arge-tesvik
+  type: sanayi_incentives_api
+  logo: sanayi.svg
+  archive_url: https://www.sanayi.gov.tr/merkez-birimi/14a09761d390/duyurular
+  api_url: https://api.sanayi.gov.tr/api/Duyuru/GetDuyurular
+  root_url: https://www.sanayi.gov.tr/
+  units:
+    - code: tuys
+      id: 14a09761d390
+      name: Teşvik Uygulama ve Yabancı Sermaye
+    - code: atgm
+      id: c65cca912af6
+      name: Ar-Ge Teşvikleri
+  page_size: 20
+  max_items: 30
+  included_terms:
+    - yatırım teşvik
+    - teşvik belgesi
+    - devlet yardımları
+    - ar-ge indirimi
+    - arge indirimi
+    - ar-ge teşviki
+    - arge teşviki
+    - tasarım merkezi
+    - teknoloji geliştirme bölgesi
+    - vergi
+    - kdv
+    - istisna
+    - indirim
+    - muafiyet
+    - finansman
+    - kredi
+    - geri ödeme
+    - hibe
+    - eş finansman
+    - hakediş
+  excluded_title_terms:
+    - personel alımı
+    - sınav
+    - ihale
+    - tanıtım toplantısı
+    - bilgilendirme toplantısı
+    - toplantı
+    - tören
+    - ziyaret
+    - çalıştay
+    - konferans
+    - fuar
+  schedule: "55 10 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: vdk_dijital
+  name: VDK Dijital Denetim Sistemleri
+  enabled: true
+  priority: P1
+  category: vergi-denetimi
+  type: vdk_digital_updates_html
+  logo: vdk.svg
+  archive_url: https://vdk.hmb.gov.tr/dijitaldenetimsistemleri
+  list_url: https://vdk.hmb.gov.tr/portal/v2//pages?slug=dijitaldenetimsistemleri
+  max_items: 15
+  schedule: "10 11 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: aym_norm
+  name: AYM Vergi ve Muhasebe Norm Kararları
+  enabled: true
+  priority: P2
+  category: yargi-kararlari
+  type: aym_norm_decisions_api
+  logo: aym.svg
+  archive_url: https://normkararlarbilgibankasi.anayasa.gov.tr/kbb/pages/search/NormDenetimi
+  api_url: https://normkararlarbilgibankasi.anayasa.gov.tr/api/core/public/search
+  root_url: https://normkararlarbilgibankasi.anayasa.gov.tr/
+  queries:
+    - vergi
+    - harç
+    - "6183"
+    - sosyal güvenlik primi
+    - mali müşavir
+    - muhasebe
+  page_size: 20
+  max_items: 30
+  included_terms:
+    - vergi usul
+    - gelir verg
+    - kurumlar verg
+    - katma değer verg
+    - kdv
+    - özel tüketim verg
+    - ötv
+    - damga verg
+    - emlak verg
+    - motorlu taşıtlar verg
+    - veraset ve intikal verg
+    - dijital hizmet verg
+    - konaklama verg
+    - banka ve sigorta muameleleri verg
+    - vergi ceza
+    - vergi ziya
+    - vergilendirme
+    - mükellef
+    - tarh
+    - "6183"
+    - amme alacak
+    - harçlar kanunu
+    - sosyal sigortalar
+    - genel sağlık sigortası
+    - sigorta primi
+    - mali müşavir
+    - serbest muhasebeci
+    - muhasebe
+    - defter tut
+    - fatura
+  schedule: "10 11 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: danistay_vergi
+  name: Danıştay Vergi ve Muhasebe Kararları
+  enabled: true
+  priority: P2
+  category: yargi-kararlari
+  type: danistay_tax_decisions_api
+  logo: danistay.svg
+  archive_url: https://karararama.danistay.gov.tr/
+  root_url: https://karararama.danistay.gov.tr/
+  queries:
+    - vergi usul kanunu
+    - katma değer vergisi
+    - özel tüketim vergisi
+    - kurumlar vergisi
+    - gelir vergisi
+    - damga vergisi
+    - vergi ziyaı
+    - "6183"
+    - mali müşavir
+    - muhasebe
+  page_size: 30
+  max_items: 30
+  schedule: "25 11 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: kalkinma_destek
+  name: Kalkınma Ajansları Güncel Destekleri
+  enabled: true
+  priority: P2
+  category: hibe-destek
+  type: development_agency_supports_html
+  logo: kalkinma-ajanslari.svg
+  archive_url: https://ka.gov.tr/destekler
+  list_url: https://ka.gov.tr/destekler
+  max_items: 40
+  schedule: "25 10 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: gnews
+  name: Google News Vergi ve Muhasebe Sinyalleri
+  enabled: true
+  priority: P3
+  category: haber-sinyali
+  type: google_news_rss
+  logo: google-news.svg
+  archive_url: https://news.google.com/search?hl=tr&gl=TR&ceid=TR%3Atr
+  feed_url: https://news.google.com/rss/search
+  queries:
+    - GİB tebliğ
+    - Gelir İdaresi duyuru
+    - KDV oranı
+    - KDV tevkifatı
+    - ÖTV düzenlemesi
+    - stopaj oranı
+    - damga vergisi
+    - gelir vergisi dilimleri
+    - kurumlar vergisi
+    - asgari kurumlar vergisi
+    - beyanname süre uzatımı
+    - vergi yapılandırma
+    - yeniden değerleme oranı
+    - enflasyon düzeltmesi
+    - e-fatura zorunluluğu
+    - e-defter
+    - e-arşiv fatura
+    - SGK genelgesi
+    - prim teşviki
+    - SGK prim affı
+    - mali müşavir
+    - TÜRMOB
+    - MASAK tebliği
+    - BOBİ FRS
+    - KOSGEB destek
+    - kalkınma ajansı mali destek
+    - yatırım teşvik belgesi
+  excluded_title_terms:
+    - vergi rekortmeni
+    - rekortmeni
+    - rekortmenleri
+    - bürosu açıldı
+    - ofisi açıldı
+    - ziyaret etti
+    - hayatını kaybetti
+    - vefat etti
+    - kimdir
+    - tayland
+    - vizesiz
+    - turizm
+    - vietnam
+    - futbol
+    - maç
+    - transfer
+  batch_size: 6
+  max_items: 60
+  schedule: "5 8-20/2 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: meslek_medya
+  name: Meslek Medyası Vergi ve Muhasebe Gündemi
+  enabled: true
+  priority: P3
+  category: meslek-haber
+  type: professional_media_feeds
+  logo: meslek-medya.svg
+  archive_url: https://www.alomaliye.com/
+  alomaliye_api_url: https://www.alomaliye.com/wp-json/wp/v2/posts
+  muhasebetr_feed_url: https://www.muhasebetr.com/rss/
+  included_terms:
+    - vergi
+    - kdv
+    - ötv
+    - tevkifat
+    - stopaj
+    - beyanname
+    - muhasebe
+    - mali müşavir
+    - smmm
+    - ymm
+    - sgk
+    - sigorta primi
+    - asgari ücret
+    - e-fatura
+    - e-arşiv
+    - e-defter
+    - enflasyon düzeltmesi
+    - teşvik
+    - tfrs
+    - bobi frs
+    - bağımsız denetim
+    - masak
+  excluded_title_terms:
+    - iş ilanı
+    - personel alımı
+    - bürosu açıldı
+    - ofisi açıldı
+    - ziyaret
+    - vefat
+    - hayatını kaybetti
+    - seminer duyurusu
+    - eğitim programı
+    - kitap satış
+  items_per_feed: 30
+  max_items: 50
+  schedule: "25 8-20/2 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: ekonomi_basin
+  name: Ekonomi Basını Vergi ve Piyasa Gündemi
+  enabled: true
+  priority: P3
+  category: ekonomi-haber
+  type: economy_press_rss
+  logo: ekonomi-basini.svg
+  archive_url: https://www.dunya.com/ekonomi
+  feeds:
+    - name: Dünya
+      url: https://www.dunya.com/rss/ekonomi.xml
+    - name: Ekonomim
+      url: https://www.ekonomim.com/rss/ekonomi.xml
+  included_terms:
+    - vergi
+    - kdv
+    - ötv
+    - stopaj
+    - enflasyon
+    - tüfe
+    - üfe
+    - tcmb
+    - merkez bankası
+    - politika faizi
+    - faiz kararı
+    - reeskont
+    - döviz
+    - döviz kuru
+    - kur artışı
+    - kur beklentisi
+    - bütçe
+    - hazine
+    - cari açık
+    - ekonomik büyüme
+    - gayrisafi yurt içi
+    - sanayi üretimi
+    - işsizlik
+    - istihdam
+    - asgari ücret
+    - ihracat
+    - ithalat
+    - teşvik
+    - kobi
+    - kredi
+    - konkordato
+  excluded_title_terms:
+    - fed
+    - abd
+    - trump
+    - powell
+    - ecb
+    - avrupa merkez bankası
+    - lagarde
+    - almanya
+    - alman
+    - fransa
+    - ingiltere
+    - çin
+    - rusya
+    - japonya
+    - yunanistan
+    - avrupa'da
+    - euro bölgesi
+    - personel alımı
+    - hazine araz
+    - kripto
+    - bitcoin
+    - altcoin
+    - spor
+    - futbol
+    - transfer
+  max_items: 40
+  schedule: "15 8-20/2 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: tbmm_teklif
+  name: TBMM Vergi ve SGK Kanun Teklifleri
+  enabled: true
+  priority: P2
+  category: yasama-erken-sinyal
+  type: tbmm_proposals_api
+  logo: tbmm.svg
+  archive_url: https://www.tbmm.gov.tr/yasama/kanun-teklifleri
+  api_url: https://www.tbmm.gov.tr/Yasama/Kanun-Teklifleri-Sonuc-Sayfa
+  scan_limit: 100
+  max_items: 30
+  included_terms:
+    - vergi
+    - kdv
+    - ötv
+    - harç
+    - sosyal sigortalar
+    - genel sağlık sigortası
+    - işsizlik sigortası
+    - sgk
+    - sigorta primi
+    - prim desteği
+    - prim teşviki
+    - muhasebe
+    - mali tatil
+    - mali müşavir
+    - serbest muhasebeci
+    - 6183 sayılı
+    - 5510 sayılı
+  schedule: "40 11,17 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: gib_takvim
+  name: GİB Vergi Takvimi
+  enabled: true
+  priority: P1
+  category: vergi-takvimi
+  type: gib_tax_calendar_api
+  logo: gib.svg
+  archive_url: https://gib.gov.tr/vergi-takvimi
+  api_url: https://gib.gov.tr/api/gibportal/vergiTakvimi/specification/listAll
+  whole_year: true
+  page_size: 1000
+  schedule: "5 7 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: ebelge
+  name: GİB e-Belge Sistem Duyuruları
+  enabled: true
+  priority: P1
+  category: e-belge
+  type: gib_edocument_api
+  logo: gib.svg
+  archive_url: https://gib.gov.tr/duyuru-arsivi/sistem-uygulama
+  api_url: https://gib.gov.tr/api/gibportal/duyuru/listPublish
+  page_size: 100
+  schedule: "20 8,16 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: edefter
+  name: GİB e-Defter Duyuruları
+  enabled: true
+  priority: P1
+  category: e-defter
+  type: gib_eledger_api
+  logo: gib.svg
+  archive_url: https://gib.gov.tr/duyuru-arsivi/sistem-uygulama
+  api_url: https://gib.gov.tr/api/gibportal/duyuru/listPublish
+  announcement_types:
+    - 0
+    - 2
+  page_size: 200
+  schedule: "35 7 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: ebeyan
+  name: GİB e-Beyanname Sistem ve Sürüm Duyuruları
+  enabled: true
+  priority: P1
+  category: e-beyanname
+  type: gib_edeclaration_api
+  logo: gib.svg
+  archive_url: https://gib.gov.tr/duyuru-arsivi/sistem-uygulama
+  api_url: https://gib.gov.tr/api/gibportal/duyuru/listPublish
+  page_size: 150
+  schedule: "50 7 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: resmi_gazete
+  name: T.C. Resmî Gazete
+  enabled: true
+  priority: P1
+  category: mevzuat
+  type: resmi_gazete_html
+  logo: resmi-gazete.svg
+  root_url: https://www.resmigazete.gov.tr/
+  max_mukerrer: 10
+  schedule: "15 0,6,12,18 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 2
+  alert_after_empty_runs: 2
+
+- code: sgk_duyuru
+  name: SGK Duyuruları
+  enabled: true
+  priority: P1
+  category: sgk
+  type: sgk_announcements_html
+  logo: sgk.svg
+  list_url: https://www.sgk.gov.tr/duyuru
+  max_items: 10
+  schedule: "30 8-20/2 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: hmb
+  name: Hazine ve Maliye Bakanlığı
+  enabled: true
+  priority: P1
+  category: ekonomi
+  type: hmb_announcements_api
+  logo: hmb.svg
+  api_url: https://www.hmb.gov.tr/portal/v2/posts
+  categories:
+    - bakanlik-duyurulari
+    - basin-duyurulari
+  page_size: 10
+  schedule: "45 8-20/2 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: tcmb_kur
+  name: TCMB Günlük Döviz Kurları
+  enabled: true
+  priority: P1
+  category: ekonomi
+  type: tcmb_exchange_rates_xml
+  logo: tcmb.svg
+  archive_url: https://www.tcmb.gov.tr/kurlar/kurlar_tr.html
+  xml_url: https://www.tcmb.gov.tr/kurlar/today.xml
+  max_stale_days: 10
+  persist_items: false
+  schedule: "45 15 * * 1-5"
+  empty_result_policy: warn
+  alert_after_failures: 2
+  alert_after_empty_runs: 2
+
+- code: tcmb_faiz
+  name: TCMB Politika, Reeskont ve Avans Faizleri
+  enabled: true
+  priority: P1
+  category: ekonomi
+  type: tcmb_interest_rates_html
+  logo: tcmb.svg
+  archive_url: https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB%2BTR/PPK/PPK%2BToplanti%2BKararlari
+  policy_archive_url: https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB%2BTR/Main%2BMenu/Duyurular/Basin
+  rediscount_url: https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB%20TR/Main%20Menu/Temel%20Faaliyetler/Para%20Politikasi/Reeskont%20ve%20Avans%20Faiz%20Oranlari
+  schedule: "15 9 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 2
+  alert_after_empty_runs: 2
+
+- code: tuik_bulten
+  name: TÜİK Haber Bültenleri
+  enabled: true
+  priority: P1
+  category: istatistik
+  type: tuik_press_releases_api
+  logo: tuik.svg
+  archive_url: https://veriportali.tuik.gov.tr/tr/press-releases
+  api_url: https://veriportali.tuik.gov.tr/api/tr/press/latest
+  max_items: 50
+  schedule: "5 10,16 * * 1-5"
+  empty_result_policy: warn
+  alert_after_failures: 2
+  alert_after_empty_runs: 2
+
+- code: tuik_takvim
+  name: TÜİK Bülten Yayın Takvimi
+  enabled: true
+  priority: P1
+  category: takvim
+  type: tuik_release_calendar_api
+  logo: tuik.svg
+  archive_url: https://www.tuik.gov.tr/Kurumsal/Veri_Takvimi
+  api_url_template: https://www.tuik.gov.tr/Kurumsal/GetYillikHaberBulteniListesi?yil={year}
+  horizon_days: 120
+  schedule: "0 7 * * 1"
+  empty_result_policy: warn
+  alert_after_failures: 2
+  alert_after_empty_runs: 2
+
+- code: tbb_istatistik
+  name: TBB Bankacılık İstatistikleri
+  enabled: true
+  priority: P2
+  category: istatistik
+  type: tbb_statistical_reports_html
+  logo: tbb.svg
+  archive_url: https://www.tbb.org.tr/istatistiki-raporlar/search
+  list_url: https://www.tbb.org.tr/istatistiki-raporlar/search
+  initial_backfill: true
+  backfill_version: 3
+  backfill_days: 365
+  regular_pages: 1
+  backfill_max_pages: 20
+  old_page_stop: 2
+  max_items: 200
+  enrich_details: true
+  schedule: "10 11 * * mon,wed,fri"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 2
+
+- code: sbb
+  name: Strateji ve Bütçe Başkanlığı
+  enabled: true
+  priority: P2
+  category: ekonomi
+  type: sbb_official_rss
+  logo: sbb.svg
+  archive_url: https://www.sbb.gov.tr/tumu/
+  feed_url: https://www.sbb.gov.tr/feed/
+  max_items: 20
+  excluded_title_terms:
+    - sınav
+    - personel
+    - yerleştirilen
+    - uzman yardımcılığı
+    - işe alım
+  schedule: "20 7 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: muhasebat
+  name: Muhasebat Genel Müdürlüğü
+  enabled: true
+  priority: P2
+  category: kamu-muhasebesi
+  type: muhasebat_updates_api
+  logo: muhasebat.svg
+  archive_url: https://muhasebat.hmb.gov.tr/kategori/genel
+  api_url: https://muhasebat.hmb.gov.tr/portal/v2/posts
+  feed_category: genel
+  page_size: 25
+  schedule: "40 7 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: kgk
+  name: KGK Duyuruları ve Standartlar
+  enabled: true
+  priority: P1
+  category: muhasebe
+  type: kgk_updates_html
+  logo: kgk.svg
+  announcements_url: https://www.kgk.gov.tr/Assignments/1/0/Duyurular-
+  published_url: https://www.kgk.gov.tr/Assignments/2/0/Haberler-
+  max_items_per_feed: 15
+  schedule: "10 9,17 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: turmob
+  name: TÜRMOB Sirküler ve Duyurular
+  enabled: true
+  priority: P1
+  category: meslek
+  type: turmob_updates_html
+  logo: turmob.svg
+  circulars_url: https://www.turmob.org.tr/Sirkuler
+  announcements_url: https://www.turmob.org.tr/Haberler
+  max_items_per_feed: 10
+  schedule: "25 9,17 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: ismmmo
+  name: İSMMMO Mevzuat Sirkülerleri
+  enabled: true
+  priority: P2
+  category: meslek
+  type: ismmmo_circulars_html
+  logo: ismmmo.svg
+  archive_url: https://ismmmo.org.tr/Yayin/2026-Mevzuat-Sirkulerleri--17144
+  landing_url: https://ismmmo.org.tr/mevzuat
+  max_items: 20
+  schedule: "10 8,16 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: asmmmo
+  name: Ankara SMMMO Mevzuat Duyuruları
+  enabled: true
+  priority: P2
+  category: meslek
+  type: asmmmo_updates_html
+  logo: asmmmo.svg
+  archive_url: https://www.asmmmo.org.tr/haberler/mevzuat-duyurulari
+  list_url: https://www.asmmmo.org.tr/haberler/mevzuat-duyurulari
+  max_items: 20
+  schedule: "20 8,16 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
+- code: masak
+  name: MASAK Duyuru, Rehber ve Tebliğleri
+  enabled: true
+  priority: P1
+  category: uyum
+  type: masak_updates_api
+  logo: masak.svg
+  archive_url: https://masak.hmb.gov.tr/liste/duyurular
+  api_url: https://masak.hmb.gov.tr/portal/v2/posts
+  feed_category: duyurular
+  page_size: 25
+  schedule: "30 8 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+

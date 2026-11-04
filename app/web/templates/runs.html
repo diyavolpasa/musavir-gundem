@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Çalışma Geçmişi · Müşavir Gündem{% endblock %}
+{% block content %}
+  <section class="page-heading runs-heading">
+    <div><p class="section-kicker">HATA AYIKLAMA</p><h2>Çalışma geçmişi</h2><p>Kaynak taramalarının sonuçlarını ve hata ayrıntılarını inceleyin</p></div>
+    <a class="button-secondary runs-support-link" href="/maintenance">Tanılama paketi</a>
+  </section>
+
+  <section class="filter-panel runs-filter">
+    <form method="get" action="/runs">
+      <div class="field"><label for="runs-from">Başlangıç</label><input id="runs-from" type="date" name="date_from" value="{{ date_from.isoformat() if date_from else '' }}"></div>
+      <div class="field"><label for="runs-to">Bitiş</label><input id="runs-to" type="date" name="date_to" value="{{ date_to.isoformat() if date_to else '' }}"></div>
+      <div class="field"><label for="runs-source">Kaynak</label><select id="runs-source" name="source"><option value="">Tüm kaynaklar</option>{% for source in sources %}<option value="{{ source.code }}" {% if source.code == selected_source %}selected{% endif %}>{{ source.name }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="runs-status">Durum</label><select id="runs-status" name="status"><option value="all" {% if selected_status == 'all' %}selected{% endif %}>Tüm durumlar</option><option value="success" {% if selected_status == 'success' %}selected{% endif %}>Başarılı</option><option value="error" {% if selected_status == 'error' %}selected{% endif %}>Hatalı</option><option value="running" {% if selected_status == 'running' %}selected{% endif %}>Çalışıyor</option></select></div>
+      <button type="submit">Filtrele</button>
+      <a class="button-secondary" href="/runs?date_from=&date_to=">Tüm geçmiş</a>
+    </form>
+    <div class="quick-filters"><span>Hızlı seçim:</span><a href="/runs?date_from={{ today.isoformat() }}&date_to={{ today.isoformat() }}">Bugün</a><a href="/runs?date_from={{ week_ago.isoformat() }}&date_to={{ today.isoformat() }}">Son 7 gün</a><a href="/runs?date_from={{ month_ago.isoformat() }}&date_to={{ today.isoformat() }}">Son 30 gün</a><a href="/runs?status=error&date_from=&date_to=">Tüm hatalar</a></div>
+    {% if filter_error %}<p class="form-error">{{ filter_error }}</p>{% endif %}
+  </section>
+
+  <section class="summary-grid summary-grid-4 runs-summary">
+    <article><strong>{{ total }}</strong><span>Toplam çalışma</span></article>
+    <article><strong>{{ success_count }}</strong><span>Başarılı</span></article>
+    <article><strong>{{ error_count }}</strong><span>Hatalı</span></article>
+    <article><strong>{{ new_items }}</strong><span>Yeni kayıt</span></article>
+  </section>
+
+  <section class="panel runs-panel">
+    <div class="panel-heading"><h2>Tarama kayıtları</h2><p>{% if total %}{{ total }} sonuç · Sayfa {{ page }}/{{ total_pages }}{% else %}Sonuç bulunamadı{% endif %}</p></div>
+    {% if rows %}<div class="run-history-list">
+      {% for row in rows %}
+      <article class="run-history-row run-history-{{ row.run.status }}">
+        <div class="run-history-source"><img src="{{ source_logo(row.source.code) }}" alt=""><div><strong>{{ row.source.name }}</strong><span>{{ row.run.started_at|tr_datetime }}</span></div></div>
+        <div class="run-history-metrics"><span class="status status-{% if row.run.status == 'success' %}healthy{% elif row.run.status == 'error' %}error{% else %}warning{% endif %}">{{ row.run.status|status_label }}</span><dl><div><dt>Bulunan</dt><dd>{{ row.run.items_found }}</dd></div><div><dt>Yeni</dt><dd>{{ row.run.items_new }}</dd></div><div><dt>Bitiş</dt><dd>{{ row.run.finished_at|tr_datetime }}</dd></div></dl></div>
+        {% if row.run.error_kind or row.error_message %}<details class="run-error-details"><summary>Hata ayrıntısını göster{% if row.run.error_kind %} · {{ row.run.error_kind }}{% endif %}</summary><pre>{{ row.error_message or 'Ayrıntılı hata mesajı kaydedilmedi.' }}</pre></details>{% endif %}
+      </article>
+      {% endfor %}
+    </div>{% else %}<p class="empty">Bu filtrelere uygun çalışma kaydı bulunamadı.</p>{% endif %}
+    {% if previous_url or next_url %}<nav class="pagination" aria-label="Çalışma geçmişi sayfaları">{% if previous_url %}<a href="{{ previous_url }}">← Önceki</a>{% else %}<span></span>{% endif %}<strong>{{ page }} / {{ total_pages }}</strong>{% if next_url %}<a href="{{ next_url }}">Sonraki →</a>{% else %}<span></span>{% endif %}</nav>{% endif %}
+  </section>
+{% endblock %}

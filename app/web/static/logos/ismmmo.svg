@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 68" role="img" aria-label="İSMMMO">
+  <rect width="196" height="68" rx="8" fill="#fff"/>
+  <circle cx="34" cy="34" r="25" fill="#b4232d"/>
+  <path d="M22 42V25h5l7 10 7-10h5v17h-5V32l-7 10-7-10v10Z" fill="#fff"/>
+  <text x="66" y="37" fill="#b4232d" font-family="Arial, sans-serif" font-size="22" font-weight="700">İSMMMO</text>
+  <text x="67" y="51" fill="#4b5963" font-family="Arial, sans-serif" font-size="8">İSTANBUL SMMM ODASI</text>
+</svg>

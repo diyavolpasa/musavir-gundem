@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 68" role="img" aria-label="MASAK">
+  <rect width="196" height="68" rx="8" fill="#fff"/>
+  <circle cx="34" cy="34" r="25" fill="#173f68"/>
+  <path d="M17 39c5-15 29-15 34 0-9-6-25-6-34 0Z" fill="#d7b56d"/>
+  <path d="M24 42c6-6 14-6 20 0-8-2-12-2-20 0Z" fill="#fff"/>
+  <text x="21" y="31" fill="#fff" font-family="Arial, sans-serif" font-size="10" font-weight="700">TR</text>
+  <text x="66" y="39" fill="#173f68" font-family="Arial, sans-serif" font-size="24" font-weight="700">MASAK</text>
+  <text x="67" y="53" fill="#4b5963" font-family="Arial, sans-serif" font-size="7.5">MALİ SUÇLARI ARAŞTIRMA KURULU</text>
+</svg>

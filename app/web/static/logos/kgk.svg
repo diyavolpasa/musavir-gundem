@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 68" role="img" aria-label="Kamu Gözetimi Kurumu">
+  <rect width="196" height="68" rx="8" fill="#fff"/>
+  <circle cx="34" cy="34" r="25" fill="#173f68"/>
+  <path d="M18 38c10-18 22-18 32 0-12-9-20-9-32 0Z" fill="#67a7c8"/>
+  <path d="M21 42c8-10 18-10 27 0-10-4-18-4-27 0Z" fill="#fff"/>
+  <text x="25" y="31" fill="#fff" font-family="Arial, sans-serif" font-size="13" font-weight="700">KGK</text>
+  <g fill="#173f68" font-family="Arial, sans-serif" font-weight="700">
+    <text x="68" y="25" font-size="12">KAMU GÖZETİMİ</text>
+    <text x="68" y="40" font-size="10">MUHASEBE VE DENETİM</text>
+    <text x="68" y="53" font-size="10">STANDARTLARI KURUMU</text>
+  </g>
+</svg>

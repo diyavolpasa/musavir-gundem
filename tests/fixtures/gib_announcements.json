@@ -1,0 +1,38 @@
+{
+  "status": 200,
+  "statusMessage": "Ok",
+  "messages": [
+    {
+      "type": "SUCCESS",
+      "text": "İşlem başarılı",
+      "process": "LIST"
+    }
+  ],
+  "resultContainer": {
+    "content": [
+      {
+        "id": 19152,
+        "type": 1,
+        "title": "Vergi Usul Kanunu Genel Tebliği (Sıra No: 596) Resmi Gazete’de Yayımlandı",
+        "description": "<p>Vergi Usul Kanunu Genel Tebliği (Sıra No: 596) 11/10/2026 tarihli ve 33397 sayılı Resmi Gazete’de yayımlandı.</p><p>Söz konusu Tebliğe ulaşmak için <a href=\"https://gib.gov.tr/mevzuat/kanun/434/teblig/11884\">tıklayınız.</a></p>",
+        "startdate": "2026-10-11T10:35:00",
+        "ilkodu": "UNIVERSAL",
+        "slug": "19152_vergi_usul_kanunu_genel_tebligi_sira_no:_596_resmi_gazetede_yayimlandi",
+        "summary": "Vergi Usul Kanunu Genel Tebliği yayımlandı."
+      },
+      {
+        "id": 19096,
+        "type": 1,
+        "title": "11822 Sayılı Cumhurbaşkanı Kararı Resmi Gazete’de Yayımlandı",
+        "description": "<p>Bazı Mallara Uygulanan Özel Tüketim Vergisi Tutarlarının Yeniden Belirlenmesi Hakkında Karar 01/10/2026 tarihli Resmi Gazete’de yayımlanmıştır.</p>",
+        "startdate": "2026-10-01T07:45:00",
+        "ilkodu": "UNIVERSAL",
+        "slug": "19096_11822_sayili_cumhurbaskani_karari_resmi_gazetede_yayimlandi",
+        "summary": "ÖTV tutarları hakkında Cumhurbaşkanı Kararı yayımlandı."
+      }
+    ],
+    "totalElements": 2,
+    "totalPages": 1
+  }
+}
+
