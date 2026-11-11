@@ -46,7 +46,13 @@ def make_client(tmp_path: Path) -> TestClient:
             source_type="gib_tax_calendar_api",
             enabled=True,
         )
-        session.add_all([gib, other, tcmb, calendar, fiscal_calendar])
+        business_news = Source(
+            code="gnews_is",
+            name="Google Haberler İş Gündemi",
+            source_type="google_news_topic_rss",
+            enabled=True,
+        )
+        session.add_all([gib, other, tcmb, calendar, fiscal_calendar, business_news])
         session.flush()
         for source, url, title, published_at in (
             (gib, "https://example.test/today", "Bugünkü GİB kaydı", today_utc),
@@ -100,6 +106,19 @@ def make_client(tmp_path: Path) -> TestClient:
                     "tax_type": "Katma Değer Vergisi",
                     "period": "Eylül 2026 Dönemi",
                 },
+            )
+        )
+        business_url = "https://news.google.com/rss/articles/business-one"
+        session.add(
+            Document(
+                source_id=business_news.id,
+                url=business_url,
+                url_hash=sha256(business_url.encode()).hexdigest(),
+                title="Bankacılık sektöründe yeni dönem",
+                summary_one_line="Google Haberler İş · Ekonomi Gazetesi",
+                published_at=today_utc,
+                fetched_at=today_utc,
+                item_metadata={"publisher": "Ekonomi Gazetesi", "is_news": True},
             )
         )
         for suffix, title, start_offset, deadline_offset in (
@@ -281,6 +300,24 @@ def test_general_search_matches_titles_and_filters_sources(tmp_path: Path) -> No
     assert filtered.status_code == 200
     assert "Bugünkü GİB kaydı" in filtered.text
     assert "Diğer kaynak kaydı" not in filtered.text
+
+
+def test_business_news_has_independent_searchable_archive(tmp_path: Path) -> None:
+    with make_client(tmp_path) as client:
+        page = client.get("/business-news")
+        filtered = client.get(
+            "/business-news",
+            params={"q": "bankacılık", "publisher": "Ekonomi Gazetesi"},
+        )
+        today = client.get("/")
+        archive = client.get("/items")
+
+    assert page.status_code == 200
+    assert "Google Haberler — İş" in page.text
+    assert "Bankacılık sektöründe yeni dönem" in page.text
+    assert "Ekonomi Gazetesi" in filtered.text
+    assert "Bankacılık sektöründe yeni dönem" not in today.text
+    assert "Bankacılık sektöründe yeni dönem" not in archive.text
 
 
 def test_source_settings_can_disable_and_change_schedule(tmp_path: Path) -> None:

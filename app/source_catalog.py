@@ -21,7 +21,10 @@ from app.collectors.gib_edocument import GibEdocumentCollector
 from app.collectors.gib_eledger import GibEledgerCollector
 from app.collectors.gib_legislation import GibLegislationCollector
 from app.collectors.gib_tax_calendar import GibTaxCalendarCollector
-from app.collectors.google_news_signals import GoogleNewsSignalsCollector
+from app.collectors.google_news_signals import (
+    GoogleNewsBusinessTopicCollector,
+    GoogleNewsSignalsCollector,
+)
 from app.collectors.hmb_announcements import HmbAnnouncementsCollector
 from app.collectors.iskur_updates import IskurUpdatesCollector
 from app.collectors.ismmmo_circulars import IsmmmoCircularsCollector
@@ -303,6 +306,11 @@ def build_collector(entry: CatalogEntry) -> BaseCollector:
             excluded_title_terms=excluded_terms,
             batch_size=int(entry.options.get("batch_size", 6)),
             max_items=int(entry.options.get("max_items", 60)),
+        )
+    if entry.definition.source_type == "google_news_topic_rss":
+        return GoogleNewsBusinessTopicCollector(
+            feed_url=str(entry.options.get("feed_url")),
+            max_items=int(entry.options.get("max_items", 100)),
         )
     if entry.definition.source_type == "professional_media_feeds":
         included_terms = tuple(

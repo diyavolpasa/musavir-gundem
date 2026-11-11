@@ -429,6 +429,21 @@
   alert_after_failures: 3
   alert_after_empty_runs: 3
 
+- code: gnews_is
+  name: Google Haberler İş Gündemi
+  enabled: true
+  priority: P3
+  category: is-haberleri
+  type: google_news_topic_rss
+  logo: google-news.svg
+  archive_url: https://news.google.com/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRGx6TVdZU0FuUnlHZ0pVVWlnQVAB?hl=tr&gl=TR&ceid=TR%3Atr
+  feed_url: https://news.google.com/rss/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRGx6TVdZU0FuUnlHZ0pVVWlnQVAB?hl=tr&gl=TR&ceid=TR%3Atr
+  max_items: 100
+  schedule: "35 8-22/2 * * *"
+  empty_result_policy: warn
+  alert_after_failures: 3
+  alert_after_empty_runs: 3
+
 - code: meslek_medya
   name: Meslek Medyası Vergi ve Muhasebe Gündemi
   enabled: true

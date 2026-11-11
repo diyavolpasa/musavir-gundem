@@ -521,14 +521,23 @@ F) MUHASEBE, MESLEK VE UYUM
     News üzerinden haber sahibinin sayfasına gider. Haber metninin tamamı
     uygulamaya alınmaz.
 
-36. Meslek Medyası Vergi ve Muhasebe Gündemi
+36. Google Haberler İş Gündemi
+    Google Haberler'in Türkiye için hazırladığı "İş" konu RSS akışındaki geniş
+    ekonomi ve iş dünyası başlıklarını toplar. Bu kayıtlar Bugün ve Tüm Kayıtlar
+    sayfalarına karıştırılmaz; ayrı İş Haberleri sekmesinde en yeni kayıt üstte
+    olacak şekilde gösterilir. Kelime, tarih aralığı ve yayıncı ile filtreleme
+    yapılabilir. Geçmiş başlıklar veritabanında saklanır; haber metni kopyalanmaz
+    ve bağlantı Google Haberler üzerinden özgün yayıncıya gider. Akış kişisel,
+    ticari olmayan haber okuyucu kullanımı içindir.
+
+37. Meslek Medyası Vergi ve Muhasebe Gündemi
     Alomaliye ve MuhasebeTR üzerindeki vergi, KDV/ÖTV, beyanname, SGK,
     e-Dönüşüm, muhasebe standartları, mali müşavirlik ve teşvik içeriklerini
     tek akışta toplar. Alomaliye'nin genel ekonomi ve etkinlik yazıları konu
     filtresinden geçirilir; iş ilanı ve kişisel haberler dışlanır. Bu kayıtlar
     P3 meslek haberi sinyalidir ve resmî düzenleme yerine geçmez.
 
-37. Ekonomi Basını Vergi ve Piyasa Gündemi
+38. Ekonomi Basını Vergi ve Piyasa Gündemi
     Dünya ve Ekonomim'in ekonomi RSS akışlarından Türkiye'deki vergi, TCMB ve
     faiz kararları, enflasyon, kur, bütçe, dış ticaret, istihdam, teşvik, KOBİ
     ve finansman gelişmelerini toplar. Fed ve yabancı ülke gündemi, kripto ve

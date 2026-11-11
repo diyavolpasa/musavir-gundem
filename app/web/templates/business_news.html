@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}İş Haberleri · Müşavir Gündem{% endblock %}
+{% block content %}
+<section class="page-heading business-news-heading">
+  <div>
+    <p class="section-kicker">BAĞIMSIZ HABER AKIŞI</p>
+    <h2>Google Haberler — İş</h2>
+    <p>Türkiye iş ve ekonomi gündemi; ana gündem kayıtlarından ayrı tutulur ve geçmişe kaydedilir.</p>
+  </div>
+  <div class="business-news-actions">
+    <a class="button-secondary" href="{{ topic_url }}" target="_blank" rel="noopener">Google Haberler'de aç</a>
+    {% if can_manage %}
+    <form method="post" action="/actions/collect-business-news">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit">Şimdi güncelle</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+
+{% if scan_notice == 'started' %}
+<section class="scan-notice scan-running"><strong>İş haberleri taraması başlatıldı.</strong><p>Akış arka planda güncelleniyor; kısa süre sonra sayfayı yenileyebilirsiniz.</p></section>
+{% elif scan_notice == 'running' %}
+<section class="scan-notice scan-running"><strong>Başka bir kaynak taraması devam ediyor.</strong><p>İş haberleri mevcut tarama tamamlandıktan sonra yeniden çalıştırılabilir.</p></section>
+{% elif scan_notice == 'disabled' %}
+<section class="alert-panel"><div><strong>İş haberleri kaynağı etkin değil.</strong><span>Kaynaklar sayfasından etkinleştirebilirsiniz.</span></div></section>
+{% endif %}
+
+{% if source_state and source_state.health_state in ('warning', 'error') %}
+<section class="alert-panel">
+  <div><strong>Son taramada bir sorun oluştu.</strong><span>Son başarılı veri gösterilmeye devam ediyor.</span></div>
+  {% if can_manage and source_state.last_error_message %}<p class="trend-error">{{ source_state.last_error_message }}</p>{% endif %}
+</section>
+{% endif %}
+
+<section class="filter-panel business-news-filter">
+  <form method="get" action="/business-news">
+    <div class="field business-news-query"><label for="business-query">Haberde ara</label><input id="business-query" type="search" name="q" value="{{ query }}" placeholder="Örn. banka, vergi, faiz"></div>
+    <div class="field"><label for="business-date-from">Başlangıç</label><input id="business-date-from" type="date" name="date_from" value="{{ date_from or '' }}"></div>
+    <div class="field"><label for="business-date-to">Bitiş</label><input id="business-date-to" type="date" name="date_to" value="{{ date_to or '' }}"></div>
+    <div class="field"><label for="business-publisher">Yayıncı</label><select id="business-publisher" name="publisher"><option value="">Tüm yayıncılar</option>{% for item in publishers %}<option value="{{ item }}" {% if item == selected_publisher %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+    <button type="submit">Filtrele</button>
+    <a class="button-secondary" href="/business-news">Temizle</a>
+  </form>
+  <div class="quick-filters">
+    <span>Hızlı seçim:</span>
+    <a href="/business-news?date_from={{ today }}&date_to={{ today }}">Bugün</a>
+    <a href="/business-news?date_from={{ week_ago }}&date_to={{ today }}">Son 7 gün</a>
+    <a href="/business-news?date_from={{ month_ago }}&date_to={{ today }}">Son 30 gün</a>
+  </div>
+  {% if filter_error %}<p class="form-error">{{ filter_error }}</p>{% endif %}
+</section>
+
+<section class="summary-grid summary-grid-3 business-news-summary">
+  <article><strong>{{ total_matches }}</strong><span>Filtreye uyan haber</span></article>
+  <article><strong>{{ stored_count }}</strong><span>Toplam arşiv kaydı</span></article>
+  <article><strong>{{ source_state.last_success_at|tr_datetime if source_state and source_state.last_success_at else '—' }}</strong><span>Son başarılı tarama</span></article>
+</section>
+
+<section class="panel business-news-panel">
+  <div class="panel-heading"><h2>{% if query %}“{{ query }}” haberleri{% else %}En yeni iş haberleri{% endif %}</h2><p>En fazla 250 kayıt gösterilir</p></div>
+  {% if rows %}
+  <div class="document-list business-news-list">
+    {% for document, source in rows %}{% set metadata = document.item_metadata or {} %}
+    <article class="document-card">
+      <img class="source-logo" src="{{ source_logo(source.code) }}" alt="Google Haberler logosu">
+      <div class="document-body">
+        <div class="document-meta"><span>{{ metadata.get('publisher', 'Yayıncı belirtilmedi') }}</span><time>{{ document.published_at|tr_datetime }}</time></div>
+        <h3><a href="{{ document.url }}" target="_blank" rel="noopener">{{ document.title }}</a></h3>
+        <p>Haberi Google Haberler üzerinden yayıncının sayfasında açın.</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><strong>{% if stored_count %}Bu filtreye uygun haber bulunamadı.{% else %}Henüz iş haberi toplanmadı.{% endif %}</strong><p>{% if not stored_count and can_manage %}İlk verileri almak için “Şimdi güncelle” düğmesini kullanın.{% else %}Arama kelimesini, tarihi veya yayıncıyı değiştirin.{% endif %}</p></div>
+  {% endif %}
+</section>
+
+<p class="business-news-footnote">Başlıklar ve bağlantılar Google Haberler'in kişisel, ticari olmayan RSS akışından alınır. Haber içeriği uygulamada kopyalanmaz; bağlantı özgün yayıncıya yönlendirir.</p>
+{% endblock %}

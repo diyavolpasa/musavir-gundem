@@ -13,6 +13,16 @@ import httpx
 from app.collectors.base import BaseCollector, RawItem
 
 GOOGLE_NEWS_RSS_URL = "https://news.google.com/rss/search"
+GOOGLE_NEWS_BUSINESS_TOPIC_URL = (
+    "https://news.google.com/topics/"
+    "CAAqJggKIiBDQkFTRWdvSUwyMHZNRGx6TVdZU0FuUnlHZ0pVVWlnQVAB"
+    "?hl=tr&gl=TR&ceid=TR%3Atr"
+)
+GOOGLE_NEWS_BUSINESS_RSS_URL = (
+    "https://news.google.com/rss/topics/"
+    "CAAqJggKIiBDQkFTRWdvSUwyMHZNRGx6TVdZU0FuUnlHZ0pVVWlnQVAB"
+    "?hl=tr&gl=TR&ceid=TR%3Atr"
+)
 ISTANBUL = ZoneInfo("Europe/Istanbul")
 
 
@@ -92,6 +102,9 @@ class GoogleNewsSignalsCollector(BaseCollector):
         source_endpoint: str = GOOGLE_NEWS_RSS_URL,
         query_terms: Sequence[str] = (),
         excluded_title_terms: Sequence[str] = (),
+        feed_name: str = "Google News Vergi ve Muhasebe",
+        document_type: str = "haber_sinyali",
+        summary_label: str = "Google News sinyali",
     ) -> list[RawItem]:
         if isinstance(content, bytes):
             content = content.lstrip(b"\xef\xbb\xbf")
@@ -140,11 +153,11 @@ class GoogleNewsSignalsCollector(BaseCollector):
                     url=url,
                     title=title,
                     published_at=published_at,
-                    summary=f"Google News sinyali · {publisher}",
+                    summary=f"{summary_label} · {publisher}",
                     metadata={
                         "external_id": guid,
-                        "document_type": "haber_sinyali",
-                        "feed_name": "Google News Vergi ve Muhasebe",
+                        "document_type": document_type,
+                        "feed_name": feed_name,
                         "is_news": True,
                         "publisher": publisher,
                         "publisher_url": publisher_url,
@@ -167,6 +180,50 @@ class GoogleNewsSignalsCollector(BaseCollector):
         parsed = urlparse(value)
         if parsed.scheme != "https" or parsed.hostname != "news.google.com":
             raise GoogleNewsFeedError("Google News güvenli olmayan haber bağlantısı içeriyor")
+
+
+class GoogleNewsBusinessTopicCollector(BaseCollector):
+    """Collect Google's Turkish Business topic without mixing it into daily news."""
+
+    code = "gnews_is"
+
+    def __init__(
+        self,
+        *,
+        client: httpx.Client | None = None,
+        feed_url: str = GOOGLE_NEWS_BUSINESS_RSS_URL,
+        max_items: int = 100,
+    ) -> None:
+        self._client = client
+        self._feed_url = feed_url
+        self._max_items = max(1, min(max_items, 100))
+
+    def fetch(self) -> list[RawItem]:
+        GoogleNewsSignalsCollector._validate_feed_url(self._feed_url)
+        owns_client = self._client is None
+        client = self._client or httpx.Client(
+            timeout=httpx.Timeout(25.0),
+            follow_redirects=True,
+            headers={"User-Agent": "MaliGundem/0.14 (+personal-feed-reader)"},
+        )
+        try:
+            response = client.get(self._feed_url)
+            response.raise_for_status()
+            items = GoogleNewsSignalsCollector.parse_feed(
+                response.content,
+                source_endpoint=str(response.url),
+                feed_name="Google Haberler — İş",
+                document_type="is_haberi",
+                summary_label="Google Haberler İş",
+            )
+        finally:
+            if owns_client:
+                client.close()
+        return sorted(
+            items,
+            key=lambda item: item.published_at or datetime.min.replace(tzinfo=ISTANBUL),
+            reverse=True,
+        )[: self._max_items]
 
 
 def _batches(values: Sequence[str], size: int) -> list[tuple[str, ...]]:

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Müşavir Gündem{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', path='/app.css') }}?v=13">
+    <link rel="stylesheet" href="{{ url_for('static', path='/app.css') }}?v=14">
   </head>
   <body>
     <header class="topbar">
@@ -28,6 +28,7 @@
       <a href="/items" class="{% if active_page == 'items' %}active{% endif %}">Tüm Kayıtlar</a>
       <a href="/search" class="{% if active_page == 'search' %}active{% endif %}">Arama</a>
       <a href="/trends" class="{% if active_page == 'trends' %}active{% endif %}">Google Trends</a>
+      <a href="/business-news" class="{% if active_page == 'business_news' %}active{% endif %}">İş Haberleri</a>
       <a href="/indicators" class="{% if active_page == 'indicators' %}active{% endif %}">Veri Merkezi</a>
       <a href="/calendar" class="{% if active_page == 'calendar' %}active{% endif %}">Mali Takvim</a>
       <a href="/sources" class="{% if active_page == 'sources' %}active{% endif %}">Kaynaklar</a>

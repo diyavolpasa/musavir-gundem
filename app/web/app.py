@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from starlette.background import BackgroundTask
 
 from app import __version__
+from app.collectors.google_news_signals import GOOGLE_NEWS_BUSINESS_TOPIC_URL
 from app.db.models import (
     AuthSession,
     DigestDelivery,
@@ -98,6 +99,7 @@ CALENDAR_SOURCE_TYPES = frozenset(
 SUPPORTING_SOURCE_CODES = frozenset(
     {"tbb_istatistik", "tuik_bulten", "tcmb_kur", "tcmb_faiz"}
 )
+MAIN_FEED_EXCLUDED_SOURCE_CODES = SUPPORTING_SOURCE_CODES | {"gnews_is"}
 EVENT_WORKFLOW_STATUSES = frozenset({"new", "seen", "important", "skipped"})
 TURKISH_MONTHS = (
     "",
@@ -725,7 +727,7 @@ def create_app(
             select(Document, Source)
             .join(Source, Source.id == Document.source_id)
             .where(Source.enabled.is_(True))
-            .where(Source.code.not_in(SUPPORTING_SOURCE_CODES))
+            .where(Source.code.not_in(MAIN_FEED_EXCLUDED_SOURCE_CODES))
             .order_by(order, desc(Document.id))
             .limit(limit)
         )
@@ -846,7 +848,7 @@ def create_app(
                 .join(Source, Source.id == Document.source_id)
                 .where(
                     Source.source_type != "demo",
-                    Source.code.not_in(SUPPORTING_SOURCE_CODES),
+                    Source.code.not_in(MAIN_FEED_EXCLUDED_SOURCE_CODES),
                 )
                 .order_by(desc(Document.published_at), desc(Document.id))
                 .limit(10_000)
@@ -908,7 +910,7 @@ def create_app(
                 select(Source)
                 .where(
                     Source.enabled.is_(True),
-                    Source.code.not_in(SUPPORTING_SOURCE_CODES),
+                    Source.code.not_in(MAIN_FEED_EXCLUDED_SOURCE_CODES),
                 )
                 .order_by(Source.priority, Source.name)
             ).all()
@@ -990,7 +992,7 @@ def create_app(
                 select(Source)
                 .where(
                     Source.enabled.is_(True),
-                    Source.code.not_in(SUPPORTING_SOURCE_CODES),
+                    Source.code.not_in(MAIN_FEED_EXCLUDED_SOURCE_CODES),
                 )
                 .order_by(Source.priority, Source.name)
             ).all()
@@ -1062,7 +1064,7 @@ def create_app(
                 select(Source)
                 .where(
                     Source.source_type != "demo",
-                    Source.code.not_in(SUPPORTING_SOURCE_CODES),
+                    Source.code.not_in(MAIN_FEED_EXCLUDED_SOURCE_CODES),
                 )
                 .order_by(desc(Source.enabled), Source.name)
             ).all()
@@ -1072,7 +1074,7 @@ def create_app(
                     .join(Source, Source.id == Document.source_id)
                     .where(
                         Source.source_type != "demo",
-                        Source.code.not_in(SUPPORTING_SOURCE_CODES),
+                        Source.code.not_in(MAIN_FEED_EXCLUDED_SOURCE_CODES),
                     )
                     .order_by(desc(Document.published_at), desc(Document.id))
                 )
@@ -1311,6 +1313,107 @@ def create_app(
             }
         )
         return templates.TemplateResponse(request=request, name="trends.html", context=context)
+
+    @app.get("/business-news", response_class=HTMLResponse)
+    def business_news_page(
+        request: Request,
+        q: str | None = None,
+        date_from: str | None = None,
+        date_to: str | None = None,
+        publisher: str | None = None,
+        scan: str | None = None,
+    ) -> Response:
+        query = (q or "").strip()[:160]
+        selected_publisher = (publisher or "").strip()[:160]
+        parsed_from, from_error = _parse_filter_date(date_from, "Başlangıç")
+        parsed_to, to_error = _parse_filter_date(date_to, "Bitiş")
+        filter_error = from_error or to_error
+        if not filter_error and parsed_from and parsed_to and parsed_from > parsed_to:
+            filter_error = "Başlangıç tarihi bitiş tarihinden sonra olamaz."
+
+        rows: list[tuple[Document, Source]] = []
+        publishers: set[str] = set()
+        stored_count = 0
+        total_matches = 0
+        source_state: Source | None = None
+        with session_factory() as session:
+            source_state = session.scalar(select(Source).where(Source.code == "gnews_is"))
+            if source_state is not None:
+                stored_count = session.scalar(
+                    select(func.count(Document.id)).where(
+                        Document.source_id == source_state.id
+                    )
+                ) or 0
+                statement = (
+                    select(Document, Source)
+                    .join(Source, Source.id == Document.source_id)
+                    .where(Source.code == "gnews_is")
+                    .order_by(desc(Document.published_at), desc(Document.id))
+                )
+                if parsed_from is not None:
+                    statement = statement.where(
+                        Document.published_at >= _utc_boundary(parsed_from)
+                    )
+                if parsed_to is not None:
+                    statement = statement.where(
+                        Document.published_at < _utc_boundary(parsed_to, end=True)
+                    )
+                candidates = list(session.execute(statement).all()) if not filter_error else []
+                needle = normalize_trend_query(query) if query else ""
+                for document, source in candidates:
+                    metadata = document.item_metadata or {}
+                    item_publisher = str(metadata.get("publisher", "")).strip()
+                    if item_publisher:
+                        publishers.add(item_publisher)
+                    if selected_publisher and item_publisher != selected_publisher:
+                        continue
+                    if needle and needle not in normalize_trend_query(
+                        f"{document.title} {item_publisher}"
+                    ):
+                        continue
+                    total_matches += 1
+                    if len(rows) < 250:
+                        rows.append((document, source))
+
+        today = datetime.now(ISTANBUL).date()
+        context = common_context(request, "business_news")
+        context.update(
+            {
+                "request": request,
+                "rows": rows,
+                "query": query,
+                "date_from": parsed_from,
+                "date_to": parsed_to,
+                "selected_publisher": selected_publisher,
+                "publishers": sorted(publishers, key=normalize_trend_query),
+                "stored_count": stored_count,
+                "total_matches": total_matches,
+                "source_state": source_state,
+                "filter_error": filter_error,
+                "scan_notice": scan,
+                "topic_url": GOOGLE_NEWS_BUSINESS_TOPIC_URL,
+                "today": today,
+                "week_ago": today - timedelta(days=6),
+                "month_ago": today - timedelta(days=29),
+            }
+        )
+        return templates.TemplateResponse(
+            request=request,
+            name="business_news.html",
+            context=context,
+        )
+
+    @app.post("/actions/collect-business-news", response_class=RedirectResponse)
+    async def collect_business_news(request: Request) -> RedirectResponse:
+        require_admin(request)
+        form = await _urlencoded_form(request)
+        require_csrf(request, form.get("csrf_token"))
+        try:
+            started = manual_scan.start(("gnews_is",))
+        except ValueError:
+            return RedirectResponse("/business-news?scan=disabled", status_code=303)
+        state = "started" if started else "running"
+        return RedirectResponse(f"/business-news?scan={state}", status_code=303)
 
     @app.get("/indicators", response_class=HTMLResponse)
     def indicators_page(

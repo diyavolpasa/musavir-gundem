@@ -6,6 +6,7 @@ import httpx
 import pytest
 
 from app.collectors.google_news_signals import (
+    GoogleNewsBusinessTopicCollector,
     GoogleNewsFeedError,
     GoogleNewsSignalsCollector,
 )
@@ -86,3 +87,30 @@ def test_filters_body_only_matches_and_irrelevant_titles() -> None:
         excluded_title_terms=("yeni düzenleme",),
     )
     assert [item.metadata["external_id"] for item in excluded] == ["article-two"]
+
+
+def test_business_topic_fetches_single_unfiltered_feed() -> None:
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(200, content=_feed())
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    collector = GoogleNewsBusinessTopicCollector(
+        client=client,
+        feed_url=(
+            "https://news.google.com/rss/topics/"
+            "CAAqJggKIiBDQkFTRWdvSUwyMHZNRGx6TVdZU0FuUnlHZ0pVVWlnQVAB"
+            "?hl=tr&gl=TR&ceid=TR%3Atr"
+        ),
+    )
+    items = collector.fetch()
+    client.close()
+
+    assert len(requests) == 1
+    assert requests[0].url.path.startswith("/rss/topics/")
+    assert len(items) == 2
+    assert items[0].metadata["document_type"] == "is_haberi"
+    assert items[0].metadata["feed_name"] == "Google Haberler — İş"
+    assert items[0].summary == "Google Haberler İş · Örnek Gazete"
