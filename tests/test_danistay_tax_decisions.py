@@ -29,19 +29,15 @@ def test_parses_tax_decisions_and_builds_official_links() -> None:
     )
     assert items[0].published_at is not None
     assert items[0].published_at.isoformat() == "2026-03-12T00:00:00+03:00"
-    assert items[0].url.startswith("https://karararama.danistay.gov.tr/getDokuman?")
+    assert items[0].url.startswith("https://karararama.danistay.gov.tr/karar/abc-123?")
     assert items[0].metadata["matched_terms"] == ["vergi usul kanunu"]
 
 
-def test_fetch_uses_official_search_session() -> None:
+def test_fetch_uses_current_bedesten_search_service() -> None:
     requests: list[httpx.Request] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        if request.method == "GET":
-            return httpx.Response(200, text="<html>Karar Arama</html>")
-        if request.url.path == "/arama":
-            return httpx.Response(200, text='<table id="detayAramaSonuclar"></table>')
         return httpx.Response(200, json=_payload())
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
@@ -53,10 +49,39 @@ def test_fetch_uses_official_search_session() -> None:
     client.close()
 
     assert len(items) == 2
-    assert [request.url.path for request in requests] == ["/", "/arama", "/aramalist"]
+    assert len(requests) == 1
+    assert requests[0].url.host == "bedesten.adalet.gov.tr"
+    assert requests[0].url.path == "/emsal-karar/getEmsalKarar"
     body = json.loads(requests[-1].content.decode("utf-8"))
     assert body["data"]["orKelimeler"] == ['"vergi usul kanunu"']
-    assert body["data"]["pageNumber"] == 1
+    assert body["data"]["sortFieldKod"] == 2
+    assert body["data"]["sortDirection"] == "DESC"
+
+
+def test_parses_current_bedesten_payload_and_allows_missing_case_number() -> None:
+    payload = {
+        "data": {
+            "emsalKararList": [
+                {
+                    "documentId": "75266000",
+                    "birimAdi": "10. Daire",
+                    "esasNo": None,
+                    "kararNo": "2013/6135",
+                    "kararTarihi": "2013-09-11T00:00:00+03:00",
+                    "kararTarihiStr": "11.09.2013",
+                }
+            ]
+        },
+        "metadata": {"FMTY": "SUCCESS"},
+    }
+
+    items = DanistayTaxDecisionsCollector.parse_payload(payload, query_terms=("vergi",))
+
+    assert len(items) == 1
+    assert items[0].title == "Danıştay 10. Daire K.2013/6135"
+    assert items[0].url == (
+        "https://karararama.danistay.gov.tr/karar/75266000?aranacakKelimeler=vergi"
+    )
 
 
 def test_rejects_service_errors_changed_shape_and_unsafe_url() -> None:

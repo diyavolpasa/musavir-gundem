@@ -62,3 +62,19 @@ def test_rejects_missing_archive_and_unsafe_pdf() -> None:
             unsafe,
             page_url="https://ismmmo.org.tr/Yayin/2026-Mevzuat-Sirkulerleri--17144",
         )
+
+
+def test_accepts_current_main_site_pdf_location() -> None:
+    html = """
+    <a href="https://ismmmo.org.tr/MevzuatSirkulerleri/27112026_mevzuat_sirkuleri_90-1.pdf">
+      <p>27.11.2026/90-1 -- Güncel mevzuat sirküleri</p>
+    </a>
+    """
+
+    items = IsmmmoCircularsCollector.parse_archive(
+        html,
+        page_url="https://ismmmo.org.tr/Yayin/2026-Mevzuat-Sirkulerleri--17144",
+    )
+
+    assert len(items) == 1
+    assert items[0].metadata["external_id"] == "90-1"

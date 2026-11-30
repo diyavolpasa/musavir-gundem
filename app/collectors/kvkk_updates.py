@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import re
+import ssl
 from datetime import datetime
 from html.parser import HTMLParser
 from urllib.parse import unquote, urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 import httpx
+import truststore
 
 from app.collectors.base import BaseCollector, RawItem
 
@@ -129,6 +131,9 @@ class KvkkUpdatesCollector(BaseCollector):
             timeout=httpx.Timeout(20.0),
             follow_redirects=True,
             headers={"User-Agent": "MusavirGundem/0.1 (+yerel-gundem-takip)"},
+            # KVKK'nin sertifika zinciri Windows tarafından doğrulanıyor,
+            # ancak Python ile gelen ayrı CA paketi ara sertifikayı bulamıyor.
+            verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT),
         )
         try:
             response = client.get(self._list_url)

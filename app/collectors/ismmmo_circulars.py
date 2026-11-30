@@ -159,9 +159,17 @@ class IsmmmoCircularsCollector(BaseCollector):
         path = unquote(parsed.path).lower()
         return (
             parsed.scheme == "https"
-            and hostname == "archive.ismmmo.org.tr"
-            and "/yayinlar/mevzuatsirkulerleri/" in path
             and path.endswith(".pdf")
+            and (
+                (
+                    hostname == "archive.ismmmo.org.tr"
+                    and "/yayinlar/mevzuatsirkulerleri/" in path
+                )
+                or (
+                    hostname in {"ismmmo.org.tr", "www.ismmmo.org.tr"}
+                    and "/mevzuatsirkulerleri/" in path
+                )
+            )
         )
 
 
