@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import time
 from collections.abc import Sequence
 from datetime import datetime
 from email.utils import parsedate_to_datetime
@@ -64,9 +65,12 @@ class GoogleNewsSignalsCollector(BaseCollector):
         )
         items: list[RawItem] = []
         try:
-            for batch in _batches(self._queries, self._batch_size):
+            for index, batch in enumerate(_batches(self._queries, self._batch_size)):
+                if index:
+                    time.sleep(2.0)
                 search_query = " OR ".join(f'"{query}"' for query in batch)
-                response = client.get(
+                response = _get_feed(
+                    client,
                     self._feed_url,
                     params={
                         "q": search_query,
@@ -207,7 +211,7 @@ class GoogleNewsBusinessTopicCollector(BaseCollector):
             headers={"User-Agent": "MaliGundem/0.14 (+personal-feed-reader)"},
         )
         try:
-            response = client.get(self._feed_url)
+            response = _get_feed(client, self._feed_url)
             response.raise_for_status()
             items = GoogleNewsSignalsCollector.parse_feed(
                 response.content,
@@ -224,6 +228,28 @@ class GoogleNewsBusinessTopicCollector(BaseCollector):
             key=lambda item: item.published_at or datetime.min.replace(tzinfo=ISTANBUL),
             reverse=True,
         )[: self._max_items]
+
+
+def _get_feed(client: httpx.Client, url: str, **kwargs: object) -> httpx.Response:
+    response = client.get(url, **kwargs)
+    if response.status_code != 429:
+        return response
+    # A single bounded retry; never hammer a rate-limited feed or ignore a
+    # server's longer cooldown. The normal source health alert remains active
+    # if collection still cannot complete.
+    retry_after = response.headers.get("Retry-After", "5")
+    try:
+        delay = float(retry_after)
+    except ValueError:
+        try:
+            retry_date = parsedate_to_datetime(retry_after)
+            delay = (retry_date - datetime.now(retry_date.tzinfo)).total_seconds()
+        except (TypeError, ValueError, OverflowError):
+            delay = 5.0
+    if 0 <= delay <= 30:
+        time.sleep(max(2.0, delay))
+        return client.get(url, **kwargs)
+    return response
 
 
 def _batches(values: Sequence[str], size: int) -> list[tuple[str, ...]]:

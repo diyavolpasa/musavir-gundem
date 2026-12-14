@@ -114,3 +114,40 @@ def test_business_topic_fetches_single_unfiltered_feed() -> None:
     assert items[0].metadata["document_type"] == "is_haberi"
     assert items[0].metadata["feed_name"] == "Google Haberler — İş"
     assert items[0].summary == "Google Haberler İş · Örnek Gazete"
+
+
+def test_rate_limit_retries_once_and_spaces_query_batches(monkeypatch: pytest.MonkeyPatch) -> None:
+    delays: list[float] = []
+    monkeypatch.setattr("app.collectors.google_news_signals.time.sleep", delays.append)
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        if len(requests) == 1:
+            return httpx.Response(429, headers={"Retry-After": "3"})
+        return httpx.Response(200, content=_feed())
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        items = GoogleNewsSignalsCollector(
+            client=client, queries=("KDV tevkifatı", "GİB tebliğ"), batch_size=1
+        ).fetch()
+    assert len(items) == 2
+    assert len(requests) == 3
+    assert delays == [3.0, 2.0]
+
+
+@pytest.mark.parametrize("retry_after,expected_requests", [("120", 1), ("0", 2)])
+def test_persistent_rate_limit_is_reported_without_unbounded_retry(
+    monkeypatch: pytest.MonkeyPatch, retry_after: str, expected_requests: int
+) -> None:
+    monkeypatch.setattr("app.collectors.google_news_signals.time.sleep", lambda _: None)
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(429, headers={"Retry-After": retry_after})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(httpx.HTTPStatusError):
+            GoogleNewsSignalsCollector(client=client, queries=("vergi",)).fetch()
+    assert len(requests) == expected_requests

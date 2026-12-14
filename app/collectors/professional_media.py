@@ -156,6 +156,26 @@ class ProfessionalMediaCollector(BaseCollector):
         included_terms: Sequence[str] = (),
         excluded_title_terms: Sequence[str] = (),
     ) -> list[RawItem]:
+        # Some publisher titles contain an unescaped '&'. Repair text outside
+        # CDATA only, preserving both the declared byte encoding and CDATA text.
+        if isinstance(content, bytes):
+            parts = re.split(rb"(<!\[CDATA\[.*?\]\]>)", content, flags=re.DOTALL)
+            content = b"".join(
+                part if index % 2 else re.sub(
+                    rb"&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)",
+                    b"&amp;", part,
+                )
+                for index, part in enumerate(parts)
+            )
+        else:
+            parts = re.split(r"(<!\[CDATA\[.*?\]\]>)", content, flags=re.DOTALL)
+            content = "".join(
+                part if index % 2 else re.sub(
+                    r"&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)",
+                    "&amp;", part,
+                )
+                for index, part in enumerate(parts)
+            )
         try:
             root = ElementTree.fromstring(content)
         except ElementTree.ParseError as exc:

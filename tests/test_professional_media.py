@@ -90,3 +90,20 @@ def test_rejects_changed_shapes_dates_and_unsafe_urls() -> None:
     )
     with pytest.raises(ProfessionalMediaPayloadError, match="güvenli olmayan"):
         ProfessionalMediaCollector.parse_muhasebetr(bad_url)
+
+
+@pytest.mark.parametrize("as_bytes", [True, False])
+def test_repairs_bare_ampersands_without_corrupting_entities_or_cdata(as_bytes: bool) -> None:
+    content = '''<?xml version="1.0" encoding="iso-8859-9"?>
+    <rss><channel><item><title>Vergi & Denetim &amp; Stok &#38; Sayım</title>
+    <link>https://www.muhasebetr.com/yazi/?id=1&amp;tip=2</link>
+    <pubDate>14.12.2026</pubDate><description><![CDATA[A & B]]></description>
+    </item><item><title><![CDATA[Muhasebe & Vergi]]></title>
+    <link>https://www.muhasebetr.com/yazi/2</link><pubDate>14.12.2026</pubDate>
+    </item></channel></rss>'''
+    items = ProfessionalMediaCollector.parse_muhasebetr(
+        content.encode("iso-8859-9") if as_bytes else content
+    )
+    assert items[0].title == "Vergi & Denetim & Stok & Sayım"
+    assert items[0].url.endswith("?id=1&tip=2")
+    assert items[1].title == "Muhasebe & Vergi"
