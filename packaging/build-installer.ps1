@@ -31,7 +31,7 @@ New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 
 Push-Location $ProjectRoot
 try {
-    & $PythonExe -m PyInstaller --noconfirm --clean --onefile --console `
+    & $PythonExe -m PyInstaller --noconfirm --clean --onefile --windowed `
         --name MusavirGundem `
         --add-data "config;config" `
         --add-data "app\web\templates;app\web\templates" `
@@ -40,6 +40,9 @@ try {
         --collect-all "apscheduler" `
         --collect-all "tzdata" `
         --hidden-import "pystray._win32" `
+        --collect-data "webview" `
+        --hidden-import "webview.platforms.winforms" `
+        --hidden-import "webview.platforms.edgechromium" `
         app\desktop_launcher.py
     if ($LASTEXITCODE -ne 0) { throw "Uygulama EXE derlemesi başarısız oldu." }
 

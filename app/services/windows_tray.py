@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 CMD_OPEN = 1001
 CMD_COPY = 1002
 CMD_EXIT = 1003
+CMD_SHARE = 1004
 
 
 class WindowsTray:
@@ -21,10 +22,12 @@ class WindowsTray:
         open_panel: Callable[[], None],
         copy_public_url: Callable[[], None],
         exit_application: Callable[[], None],
+        toggle_sharing: Callable[[], None] | None = None,
     ) -> None:
         self._open_panel = open_panel
         self._copy_public_url = copy_public_url
         self._exit_application = exit_application
+        self._toggle_sharing = toggle_sharing
         self._icon: pystray.Icon | None = None
         self._thread: threading.Thread | None = None
         self._ready = threading.Event()
@@ -43,6 +46,11 @@ class WindowsTray:
                 "Müşavir Gündem · Çalışıyor",
                 menu=pystray.Menu(
                     pystray.MenuItem(
+                        "Dış paylaşımı aç / kapat",
+                        lambda _icon, _item: self.handle_command(CMD_SHARE),
+                        visible=self._toggle_sharing is not None,
+                    ),
+                    pystray.MenuItem(
                         "Paneli aç",
                         lambda _icon, _item: self.handle_command(CMD_OPEN),
                         default=True,
@@ -53,7 +61,7 @@ class WindowsTray:
                     ),
                     pystray.Menu.SEPARATOR,
                     pystray.MenuItem(
-                        "Müşavir Gündem'i kapat",
+                        "Tamamen çık",
                         lambda _icon, _item: self.handle_command(CMD_EXIT),
                     ),
                 ),
@@ -79,6 +87,13 @@ class WindowsTray:
             self._thread.join(timeout=3)
             self._thread = None
 
+    def notify(self, message: str) -> None:
+        if self._icon is not None:
+            try:
+                self._icon.notify(message, "Mali Gündem")
+            except Exception:
+                logger.warning("Masaüstü bildirimi gösterilemedi", exc_info=True)
+
     def handle_command(self, command: int) -> None:
         if command == CMD_OPEN:
             self._open_panel()
@@ -86,6 +101,8 @@ class WindowsTray:
             self._copy_public_url()
         elif command == CMD_EXIT:
             self._exit_application()
+        elif command == CMD_SHARE and self._toggle_sharing is not None:
+            self._toggle_sharing()
 
     def _mark_ready(self, icon: pystray.Icon) -> None:
         icon.visible = True

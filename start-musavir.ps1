@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-    [switch]$CheckOnly
+    [switch]$CheckOnly,
+    [switch]$BrowserMode
 )
 
 $ErrorActionPreference = "Stop"
@@ -18,6 +19,22 @@ $pythonPath = Join-Path $projectDirectory ".venv\Scripts\python.exe"
 $dataDirectory = Join-Path $projectDirectory ".data"
 $logDirectory = Join-Path $dataDirectory "launcher-logs"
 $publicUrlFile = Join-Path $dataDirectory "guncel-dis-adres.txt"
+
+# Existing shortcuts now open the desktop window. The previous browser/tunnel
+# launcher remains available explicitly with -BrowserMode.
+if (-not $BrowserMode) {
+    if (-not (Test-Path -LiteralPath $pythonPath)) {
+        throw "Python ortami bulunamadi: $pythonPath"
+    }
+    if ($CheckOnly) {
+        & $pythonPath -c "import webview; from app.services.desktop_runtime import webview2_available; print('WebView2:', webview2_available())"
+        exit $LASTEXITCODE
+    }
+    $env:MUSAVIR_GUNDEM_DATA_DIR = $dataDirectory
+    $pythonWindowPath = Join-Path $projectDirectory ".venv\Scripts\pythonw.exe"
+    Start-Process -FilePath $pythonWindowPath -ArgumentList @("-m", "app.desktop_launcher") -WorkingDirectory $projectDirectory -WindowStyle Hidden
+    exit 0
+}
 $tunnelPidFile = Join-Path $dataDirectory "cloudflared.pid"
 $cloudflaredCandidates = @(
     "C:\Program Files (x86)\cloudflared\cloudflared.exe",

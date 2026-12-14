@@ -33,11 +33,23 @@ izleyin. Kurulan sürüm Python, pip veya ayrıca cloudflared kurulmasını iste
 gerekli çalışma ortamı paketin içindedir. Başlat menüsüne ve isteğe bağlı olarak
 masaüstüne kısayol eklenir.
 
-İlk açılışta tarayıcıda yalnızca yerel bilgisayardan erişilebilen ilk yönetici
-hesabı ekranı açılır. En az 8 karakterli parolayla bu hesabı oluşturduktan sonra
-Cloudflare dış bağlantısı başlatılır, güncel adres panoya kopyalanır ve tarayıcıda
-açılır. Siyah başlatıcı penceresi açık kaldığı sürece uygulama çalışır; kapatmak
-için bu pencerede `ENTER` tuşuna basın.
+Uygulama kendi masaüstü penceresinde açılır. İlk açılışta bu pencerede yönetici
+hesabınızı oluşturun (en az 8 karakterli parola). Pencerenin X düğmesi uygulamayı
+sistem tepsisine gizler; otomatik taramalar devam eder. Tepsi simgesindeki
+**Paneli aç** pencereyi geri getirir, **Tamamen çık** uygulamayı durdurur.
+Kısayola tekrar tıklamak da açık pencereyi öne getirir.
+
+Cloudflare paylaşımı başlangıçta kapalıdır. Tepsi menüsünden **Dış paylaşımı aç /
+kapat** seçeneğini kullanın. Bağlantı hazır olunca panoya kopyalanır; **Dış adresi
+kopyala** ile tekrar alabilirsiniz. Paylaşımı kapatmak yerel taramaları durdurmaz.
+
+Masaüstü arayüzü Microsoft Edge WebView2 Runtime kullanır. Eksikse kurulum ve
+başlatıcı Microsoft'un resmi indirme sayfasına yönlendirir. Evergreen Runtime
+kurulup uygulama yeniden açılmalıdır. Python paketin içindedir; WebView2 işletim
+sistemi bileşenidir. Kaynak haber bağlantıları varsayılan tarayıcıda açılır.
+
+Kaynak koddan aynı masaüstü arayüzünü açmak için `start-musavir.ps1` çalıştırın;
+eski tarayıcı ve otomatik tünel akışı `start-musavir.ps1 -BrowserMode` ile kullanılabilir.
 
 Uygulama Windows **Ayarlar > Uygulamalar** bölümünden kaldırılabilir. Kaldırma
 işlemi toplanan verileri ve kullanıcı ayarlarını korur. Bunlar

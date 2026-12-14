@@ -9,6 +9,8 @@ import sys
 import winreg
 from pathlib import Path
 
+from app.services.desktop_runtime import ensure_webview2
+
 APP_NAME = "Müşavir Gündem"
 APP_FOLDER = "MusavirGundem"
 APP_EXE = "MusavirGundem.exe"
@@ -80,7 +82,7 @@ def create_shortcut(path: Path, target: Path, *, arguments: str = "") -> None:
 def register_uninstaller(target: Path) -> None:
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, UNINSTALL_KEY) as key:
         winreg.SetValueEx(key, "DisplayName", 0, winreg.REG_SZ, APP_NAME)
-        winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, "0.14.2")
+        winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, "0.15.0")
         winreg.SetValueEx(key, "Publisher", 0, winreg.REG_SZ, "Gündem Takip Merkezi")
         winreg.SetValueEx(key, "InstallLocation", 0, winreg.REG_SZ, str(target))
         winreg.SetValueEx(
@@ -170,6 +172,8 @@ def interactive_install() -> int:
     )
     if message(intro, flags=MB_YESNO | MB_ICONQUESTION) != IDYES:
         return 0
+    if not ensure_webview2():
+        return 1
     desktop_shortcut = (
         message("Masaüstü kısayolu oluşturulsun mu?", flags=MB_YESNO | MB_ICONQUESTION)
         == IDYES

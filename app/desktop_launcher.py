@@ -10,7 +10,6 @@ import threading
 import time
 import urllib.error
 import urllib.request
-import webbrowser
 from pathlib import Path
 
 import uvicorn
@@ -23,6 +22,8 @@ from app.db.session import create_session_factory, create_sqlite_engine, initial
 from app.logging_config import configure_logging
 from app.paths import get_paths
 from app.scheduler_service import build_scheduler, run_startup_catchup
+from app.services.desktop_instance import DesktopInstance
+from app.services.desktop_runtime import ensure_webview2, show_message
 from app.services.windows_tray import WindowsTray
 from app.source_catalog import sync_catalog
 from app.web.app import create_app
@@ -98,89 +99,167 @@ def run_self_test(output_path: Path) -> int:
     return 0 if result["ok"] else 1
 
 
-class ConsoleLauncher:
+class DesktopLauncher:
     def __init__(self) -> None:
         self.stop_event = threading.Event()
         self.server: uvicorn.Server | None = None
         self.cloudflared: subprocess.Popen[bytes] | None = None
         self.tray: WindowsTray | None = None
+        self.window = None
+        self.instance: DesktopInstance | None = None
+        self.public_url: str | None = None
+        self._sharing_lock = threading.Lock()
+        self._session_factory: SessionFactory | None = None
+        self._tray_ready = False
 
     def run(self, *, background: bool = False) -> int:
-        if not background:
-            print("MALİ GÜNDEM - Takip Merkezi")
-            print(f"Sürüm {__version__}\n")
         try:
-            public_url = self._startup(open_browser=not background)
-            self._start_tray(public_url)
-            if background:
-                logger.info("Uygulama Windows açılışında arka planda başlatıldı: %s", public_url)
-                self.stop_event.wait()
+            paths = get_paths()
+            configure_logging(paths.logs_dir, console=False)
+            self.instance = DesktopInstance()
+            if not self.instance.acquire():
                 return 0
-            print("\nSistem hazır.")
-            print(f"Yerel adres : {LOCAL_URL}")
-            print(f"Dış adres   : {public_url}")
-            print("\nBu pencere açık kaldığı sürece sistem çalışır.")
-            print("Sistemi durdurmak için ENTER tuşuna basın: ", end="", flush=True)
-            threading.Thread(target=self._wait_for_enter, name="console-input", daemon=True).start()
-            self.stop_event.wait()
+            if not ensure_webview2():
+                return 1
+            self._startup()
+            import webview
+            from webview.menu import Menu, MenuAction
+
+            webview.settings["ALLOW_DOWNLOADS"] = True
+            webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = True
+            self.window = webview.create_window(
+                "Mali Gündem · Takip Merkezi", LOCAL_URL,
+                width=1320, height=900, min_size=(800, 600), hidden=background,
+                text_select=True, zoomable=True, background_color="#f4f7f5",
+                menu=[Menu("Uygulama", [
+                    MenuAction("Dış paylaşımı aç / kapat", self.toggle_sharing),
+                    MenuAction("Dış adresi kopyala", self.copy_public_url),
+                    MenuAction("Tamamen çık", self.stop_event.set),
+                ])],
+            )
+            self.window.events.closing += self._on_closing
+            self.window.events.closed += self.stop_event.set
+            webview.start(
+                self._gui_ready, gui="edgechromium", private_mode=False,
+                storage_path=str(paths.data_dir / "desktop-profile"),
+            )
             return 0
         except KeyboardInterrupt:
             return 0
         except Exception as exc:
             logger.exception("Masaüstü başlatıcısı sistemi açamadı")
-            print(f"\nHATA: {exc}")
-            input("Kapatmak için ENTER tuşuna basın: ")
+            show_message(
+                f"Uygulama açılamadı:\n\n{exc}\n\nAyrıntılar loglara kaydedildi.", error=True,
+            )
             return 1
         finally:
             self.stop()
 
-    def _startup(self, *, open_browser: bool = True) -> str:
+    def _startup(self) -> None:
+        if url_is_ready(LOCAL_URL):
+            raise RuntimeError(
+                "8765 portunda başka bir başlatıcıyla açılmış uygulama çalışıyor. "
+                "Önce eski PowerShell/başlatıcı penceresinden onu kapatın, "
+                "sonra masaüstü kısayolunu yeniden açın."
+            )
         paths = get_paths()
         configure_logging(paths.logs_dir, console=False)
         print(f"Veri klasörü: {paths.data_dir}")
         engine = create_sqlite_engine(paths.database)
         initialize_database(engine)
         session_factory = create_session_factory(engine)
+        self._session_factory = session_factory
         sync_catalog(session_factory)
 
-        if url_is_ready(LOCAL_URL):
-            print("Yerel uygulama zaten çalışıyor; mevcut oturum kullanılacak.")
-        else:
-            scheduler = build_scheduler(session_factory)
-            app = create_app(session_factory, scheduler=scheduler)
-            config = uvicorn.Config(
-                app,
-                host="127.0.0.1",
-                port=8765,
-                log_config=None,
-                access_log=False,
-            )
-            self.server = uvicorn.Server(config)
-            threading.Thread(target=self.server.run, name="local-web-server", daemon=True).start()
-            if not self._wait_for_url(LOCAL_URL, 30):
-                raise RuntimeError("Yerel uygulama 30 saniye içinde başlatılamadı")
-            threading.Thread(
-                target=run_startup_catchup,
-                args=(session_factory,),
-                name="startup-catchup",
-                daemon=True,
-            ).start()
+        scheduler = build_scheduler(session_factory)
+        app = create_app(session_factory, scheduler=scheduler)
+        config = uvicorn.Config(
+            app,
+            host="127.0.0.1",
+            port=8765,
+            log_config=None,
+            access_log=False,
+        )
+        self.server = uvicorn.Server(config)
+        threading.Thread(target=self.server.run, name="local-web-server", daemon=True).start()
+        if not self._wait_for_url(LOCAL_URL, 30):
+            raise RuntimeError("Yerel uygulama 30 saniye içinde başlatılamadı")
+        threading.Thread(
+            target=run_startup_catchup,
+            args=(session_factory,),
+            name="startup-catchup",
+            daemon=True,
+        ).start()
         print("Yerel uygulama hazır.")
 
-        if not self._has_user(session_factory):
-            print("İlk yönetici hesabını yerel tarayıcı ekranından oluşturun.")
-            print("Hesap oluşturulmadan dış bağlantı açılmayacaktır.")
-            if open_browser:
-                webbrowser.open(f"{LOCAL_URL}/setup")
-            while not self.stop_event.wait(1):
-                if self._has_user(session_factory):
-                    break
+    def show_window(self) -> None:
+        if self.window is not None:
+            self.window.show()
+            self.window.restore()
 
-        public_url = self._start_tunnel(paths.data_dir)
-        self._copy_to_clipboard(public_url)
-        if open_browser:
-            webbrowser.open(public_url)
-        return public_url
+    def _on_closing(self) -> bool:
+        if self._tray_ready and not self.stop_event.is_set():
+            self.window.hide()
+            return False
+        self.stop_event.set()
+        return True
+
+    def _gui_ready(self) -> None:
+        self.tray = WindowsTray(
+            open_panel=self.show_window,
+            copy_public_url=self.copy_public_url,
+            toggle_sharing=self.toggle_sharing,
+            exit_application=self.stop_event.set,
+        )
+        self._tray_ready = self.tray.start()
+        if not self._tray_ready:
+            logger.warning("Sistem tepsisi kullanılamadı; pencere kapatılınca uygulama çıkacak")
+            self.show_window()
+        while not self.stop_event.wait(0.3):
+            if self.instance is not None and self.instance.show_requested():
+                self.show_window()
+        self.window.destroy()
+
+    def toggle_sharing(self) -> None:
+        threading.Thread(target=self._toggle_sharing, name="sharing-control", daemon=True).start()
+
+    def _toggle_sharing(self) -> None:
+        if not self._sharing_lock.acquire(blocking=False):
+            return
+        try:
+            if self.stop_event.is_set():
+                return
+            if self.cloudflared is not None and self.cloudflared.poll() is None:
+                self._stop_tunnel()
+                self.tray.notify("Dış paylaşım kapatıldı. Yerel uygulama çalışıyor.")
+                return
+            if self._session_factory is None or not self._has_user(self._session_factory):
+                self.show_window()
+                self.tray.notify("Paylaşmadan önce ilk yönetici hesabını oluşturun.")
+                return
+            self.tray.notify("Dış paylaşım bağlantısı hazırlanıyor…")
+            self.public_url = self._start_tunnel(get_paths().data_dir)
+            if self.stop_event.is_set():
+                self._stop_tunnel()
+                return
+            self._copy_to_clipboard(self.public_url)
+            self.tray.notify("Paylaşım açıldı. Güncel bağlantı panoya kopyalandı.")
+        except Exception as exc:
+            logger.exception("Dış paylaşım başlatılamadı")
+            self._stop_tunnel()
+            if not self.stop_event.is_set():
+                show_message(
+                    f"Dış paylaşım açılamadı:\n{exc}\n\nYerel uygulama çalışıyor.", error=True,
+                )
+        finally:
+            self._sharing_lock.release()
+
+    def copy_public_url(self) -> None:
+        if self.public_url and self.cloudflared and self.cloudflared.poll() is None:
+            self._copy_to_clipboard(self.public_url)
+            self.tray.notify("Dış bağlantı panoya kopyalandı.")
+        else:
+            self.tray.notify("Önce 'Dış paylaşımı aç / kapat' seçeneğiyle paylaşımı açın.")
 
     def _start_tunnel(self, data_dir: Path) -> str:
         executable = find_cloudflared()
@@ -218,7 +297,7 @@ class ConsoleLauncher:
                     break
         if not public_url:
             raise RuntimeError("Cloudflare 75 saniye içinde dış adres üretemedi")
-        if not self._wait_for_url(public_url, 90):
+        if self.stop_event.is_set() or not self._wait_for_url(public_url, 90):
             raise RuntimeError("Dış adres 90 saniye içinde erişilebilir olmadı")
         (data_dir / "guncel-dis-adres.txt").write_text(public_url, encoding="utf-8")
         return public_url
@@ -245,40 +324,34 @@ class ConsoleLauncher:
             creationflags=CREATE_NO_WINDOW,
         )
 
-    def _start_tray(self, public_url: str) -> None:
-        self.tray = WindowsTray(
-            open_panel=lambda: webbrowser.open(LOCAL_URL),
-            copy_public_url=lambda: self._copy_to_clipboard(public_url),
-            exit_application=self.stop_event.set,
-        )
-        if not self.tray.start():
-            logger.warning("Sistem tepsisi kullanılamadı; uygulama çalışmaya devam ediyor")
-
-    def _wait_for_enter(self) -> None:
-        try:
-            input()
-        except (EOFError, OSError):
-            return
-        self.stop_event.set()
-
-    def stop(self) -> None:
-        self.stop_event.set()
-        if self.tray is not None:
-            self.tray.close()
+    def _stop_tunnel(self) -> None:
+        owned_tunnel = self.cloudflared is not None
         if self.cloudflared is not None and self.cloudflared.poll() is None:
             self.cloudflared.terminate()
             try:
                 self.cloudflared.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 self.cloudflared.kill()
+        self.cloudflared = None
+        self.public_url = None
+        if owned_tunnel:
+            (get_paths().data_dir / "guncel-dis-adres.txt").unlink(missing_ok=True)
+
+    def stop(self) -> None:
+        self.stop_event.set()
+        if self.tray is not None:
+            self.tray.close()
+        self._stop_tunnel()
         if self.server is not None:
             self.server.should_exit = True
+        if self.instance is not None:
+            self.instance.close()
 
 
 def main() -> None:
     if len(sys.argv) == 3 and sys.argv[1] == "--self-test":
         raise SystemExit(run_self_test(Path(sys.argv[2])))
-    raise SystemExit(ConsoleLauncher().run(background="--background" in sys.argv))
+    raise SystemExit(DesktopLauncher().run(background="--background" in sys.argv))
 
 
 if __name__ == "__main__":

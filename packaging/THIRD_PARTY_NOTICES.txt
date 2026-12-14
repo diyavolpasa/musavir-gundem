@@ -14,3 +14,8 @@ SQLAlchemy, APScheduler, Jinja2, HTTPX, PyYAML, platformdirs, pystray ve Pillow.
 
 İlgili lisans metinleri ve proje bağlantıları Python Package Index (PyPI)
 üzerindeki paket sayfalarında bulunabilir: https://pypi.org/
+Masaüstü arayüzü pywebview (BSD-3-Clause), pythonnet (MIT),
+Microsoft Edge WebView2 Runtime ve .NET Framework kullanır.
+https://github.com/r0x0r/pywebview
+https://github.com/pythonnet/pythonnet
+https://developer.microsoft.com/microsoft-edge/webview2/

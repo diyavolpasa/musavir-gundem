@@ -28,10 +28,12 @@ kullanır.
 ---------------------------
 
 Kurulum için size verilen MusavirGundem-Kurulum.exe dosyasını bir kez açın.
-Python veya başka bir yardımcı program kurmanız gerekmez. Kurulum sırasında
-masaüstü kısayolu isteyip istemediğiniz sorulur.
+Python kurmanız gerekmez. Masaüstü penceresi Microsoft Edge WebView2 Runtime
+kullanır; bilgisayarınızda yoksa kurulum Microsoft'un indirme sayfasına
+yönlendirir. Evergreen Runtime kurulumundan sonra uygulama kurulumunu tekrar
+açın. Kurulum sırasında masaüstü kısayolu isteyip istemediğiniz sorulur.
 
-İlk kullanımda tarayıcıda yönetici hesabı oluşturma ekranı açılır. Bu ekran
+İlk kullanımda uygulamanın kendi penceresinde yönetici hesabı oluşturma ekranı açılır. Bu ekran
 yalnızca uygulamanın çalıştığı bilgisayardan kullanılabilir. Kullanıcı adını,
 görünen adı ve en az 8 karakterli parolayı kaydedin. Bu tamamlanmadan dış
 bağlantı güvenlik nedeniyle açılmaz.
@@ -39,17 +41,21 @@ bağlantı güvenlik nedeniyle açılmaz.
 Sonraki kullanımlarda:
 
 1) Masaüstündeki veya Başlat menüsündeki Müşavir Gündem kısayolunu açın.
-2) Siyah başlatıcı penceresini uygulamayı kullandığınız sürece kapatmayın.
-3) Tarayıcı otomatik açılır ve güncel dış bağlantı panoya kopyalanır.
+2) Uygulama adres çubuğu olmayan kendi masaüstü penceresinde açılır.
+3) İnternet üzerinden paylaşım başlangıçta kapalıdır.
 4) Size verilen kullanıcı adı ve şifreyle giriş yapın.
 
 Yerel bilgisayarda uygulamaya http://127.0.0.1:8765 adresinden ulaşılabilir.
-trycloudflare.com ile biten dış adres her yeniden başlatmada değişebilir. Eski
-bağlantı çalışmıyorsa başlatıcı penceresinde yazan veya panoya kopyalanan güncel
-adresi kullanın.
+Paylaşmak için Windows saatinin yanındaki uygulama simgesine sağ tıklayıp
+"Dış paylaşımı aç / kapat" seçeneğini kullanın. İlk yönetici hesabı oluşturulmuş
+olmalıdır. Bağlantı hazır olduğunda panoya kopyalanır. "Dış adresi kopyala" ile
+tekrar alabilirsiniz. trycloudflare.com ile biten adres her yeni paylaşımda
+değişebilir. Aynı menüden paylaşımı kapatabilirsiniz.
 
-Başlatıcı penceresinde ENTER tuşuna basmak uygulamanın bu başlatma sırasında
-açtığı işlemleri durdurur.
+Pencerenin X düğmesi uygulamayı sistem tepsisine gizler; otomatik taramalar
+devam eder. "Paneli aç" seçeneği veya kısayola tekrar tıklamak pencereyi geri
+getirir. Tamamen kapatmak için tepsi menüsünde "Tamamen çık" seçin. Sistem
+tepsisi başlatılamazsa X düğmesi uygulamayı tamamen kapatır.
 
 Kullanıcı rolleri:
 
