@@ -32,6 +32,10 @@ def show_message(text: str, *, error: bool = False) -> None:
     ctypes.windll.user32.MessageBoxW(None, text, "Mali Gündem", 0x10 if error else 0x40)
 
 
+def ask_question(text: str) -> bool:
+    return ctypes.windll.user32.MessageBoxW(None, text, "Mali Gündem · Güncelleme", 0x24) == 6
+
+
 def ensure_webview2() -> bool:
     if webview2_available():
         return True

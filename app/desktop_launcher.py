@@ -22,8 +22,10 @@ from app.db.session import create_session_factory, create_sqlite_engine, initial
 from app.logging_config import configure_logging
 from app.paths import get_paths
 from app.scheduler_service import build_scheduler, run_startup_catchup
+from app.services.app_updates import RELEASES_URL, AppUpdateClient, verify_download
 from app.services.desktop_instance import DesktopInstance
-from app.services.desktop_runtime import ensure_webview2, show_message
+from app.services.desktop_runtime import ask_question, ensure_webview2, show_message
+from app.services.maintenance import create_database_backup
 from app.services.windows_tray import WindowsTray
 from app.source_catalog import sync_catalog
 from app.web.app import create_app
@@ -111,6 +113,8 @@ class DesktopLauncher:
         self._sharing_lock = threading.Lock()
         self._session_factory: SessionFactory | None = None
         self._tray_ready = False
+        self._update_lock = threading.Lock()
+        self._server_thread: threading.Thread | None = None
 
     def run(self, *, background: bool = False) -> int:
         try:
@@ -132,6 +136,7 @@ class DesktopLauncher:
                 width=1320, height=900, min_size=(800, 600), hidden=background,
                 text_select=True, zoomable=True, background_color="#f4f7f5",
                 menu=[Menu("Uygulama", [
+                    MenuAction("Güncellemeleri kontrol et", self.check_updates),
                     MenuAction("Dış paylaşımı aç / kapat", self.toggle_sharing),
                     MenuAction("Dış adresi kopyala", self.copy_public_url),
                     MenuAction("Tamamen çık", self.stop_event.set),
@@ -181,7 +186,10 @@ class DesktopLauncher:
             access_log=False,
         )
         self.server = uvicorn.Server(config)
-        threading.Thread(target=self.server.run, name="local-web-server", daemon=True).start()
+        self._server_thread = threading.Thread(
+            target=self.server.run, name="local-web-server", daemon=True,
+        )
+        self._server_thread.start()
         if not self._wait_for_url(LOCAL_URL, 30):
             raise RuntimeError("Yerel uygulama 30 saniye içinde başlatılamadı")
         threading.Thread(
@@ -215,10 +223,83 @@ class DesktopLauncher:
         if not self._tray_ready:
             logger.warning("Sistem tepsisi kullanılamadı; pencere kapatılınca uygulama çıkacak")
             self.show_window()
+        threading.Thread(target=self._auto_updates, name="update-check", daemon=True).start()
         while not self.stop_event.wait(0.3):
             if self.instance is not None and self.instance.show_requested():
                 self.show_window()
         self.window.destroy()
+
+    def check_updates(self) -> None:
+        threading.Thread(
+            target=self._check_updates, kwargs={"manual": True}, name="update-check", daemon=True,
+        ).start()
+
+    def _auto_updates(self) -> None:
+        if self.stop_event.wait(5):
+            return
+        while not self.stop_event.is_set():
+            self._check_updates(manual=False)
+            if self.stop_event.wait(6 * 60 * 60):
+                return
+
+    def _check_updates(self, *, manual: bool) -> None:
+        if not self._update_lock.acquire(blocking=False):
+            return
+        try:
+            if self.stop_event.is_set():
+                return
+            client = AppUpdateClient()
+            release = client.check(__version__)
+            if self.stop_event.is_set():
+                return
+            if release is None:
+                if manual:
+                    show_message(f"Uygulamanız güncel. Mevcut sürüm: {__version__}")
+                return
+            logger.info("Yeni uygulama sürümü bulundu: %s", release.version)
+            if self.tray is not None:
+                self.tray.notify(f"Yeni sürüm hazır: {release.version}")
+            if not getattr(sys, "frozen", False):
+                if manual:
+                    show_message(
+                        f"Yeni sürüm: {release.version}\n\nBu uygulama kaynak koddan çalışıyor. "
+                        "Otomatik kurulum, kurulu Windows sürümünde kullanılabilir.\n"
+                        + RELEASES_URL,
+                    )
+                return
+            if not ask_question(
+                f"Yeni sürüm hazır: {release.version} (mevcut: {__version__}).\n\n"
+                "İndirip güncellemek ister misiniz? Verileriniz yedeklenecek; "
+                "uygulama kapanıp kurulumdan sonra yeniden açılacak.",
+            ) or self.stop_event.is_set():
+                return
+            if self.tray is not None:
+                self.tray.notify("Güncelleme indiriliyor ve doğrulanıyor…")
+            update = client.download(release, get_paths().data_dir / "updates")
+            if self.stop_event.is_set():
+                return
+            if self._session_factory is None:
+                raise RuntimeError("Veritabanı yedeği hazırlanamadı")
+            backup = create_database_backup(self._session_factory, reason="restore-point")
+            verify_download(update)
+            subprocess.Popen(
+                [str(update.path), "--update", "--wait-pid", str(os.getpid())],
+                creationflags=CREATE_NO_WINDOW, close_fds=True,
+                env={**os.environ, "MUSAVIR_GUNDEM_DATA_DIR": str(get_paths().data_dir)},
+            )
+            logger.info("Güncelleme kuruluma devredildi; yedek=%s", backup.name)
+            self.stop_event.set()
+        except Exception as exc:
+            logger.exception("Uygulama güncellemesi tamamlanamadı")
+            if not self.stop_event.is_set():
+                if manual:
+                    show_message(
+                        f"Güncelleme tamamlanamadı:\n{exc}\n\nUygulama çalışıyor.", error=True,
+                    )
+                elif self.tray is not None:
+                    self.tray.notify("Güncelleme kontrol edilemedi; daha sonra tekrar denenecek.")
+        finally:
+            self._update_lock.release()
 
     def toggle_sharing(self) -> None:
         threading.Thread(target=self._toggle_sharing, name="sharing-control", daemon=True).start()
@@ -344,6 +425,8 @@ class DesktopLauncher:
         self._stop_tunnel()
         if self.server is not None:
             self.server.should_exit = True
+        if self._server_thread is not None:
+            self._server_thread.join(timeout=15)
         if self.instance is not None:
             self.instance.close()
 

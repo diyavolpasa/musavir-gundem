@@ -57,7 +57,25 @@ devam eder. "Paneli aç" seçeneği veya kısayola tekrar tıklamak pencereyi ge
 getirir. Tamamen kapatmak için tepsi menüsünde "Tamamen çık" seçin. Sistem
 tepsisi başlatılamazsa X düğmesi uygulamayı tamamen kapatır.
 
-Kullanıcı rolleri:
+UYGULAMA SÜRÜMÜNÜ GÜNCELLEME (0.16.0 ve sonrası)
+
+Masaüstü uygulaması açılışta ve açıkken 6 saatte bir yeni kararlı sürümü kontrol
+eder. Üstteki yerel "Uygulama > Güncellemeleri kontrol et" menüsünü de
+kullanabilirsiniz. Yeni sürüm varsa ekranda indirme ve kurulum onayı istenir.
+Onay vermezseniz mevcut sürümle çalışmaya devam edersiniz.
+
+Onaydan sonra kurulum indirilir ve doğrulanır; verilerinizin otomatik yedeği
+alınır. Uygulama kapanır, program dosyaları güncellenir ve yeniden açılır.
+Kayıtlı filtreleriniz, kullanıcılarınız ve arşiviniz korunur. Açık dış paylaşım
+bağlantısı kapanır; gerekirse paylaşımı menüden yeniden açın.
+İndirme veya doğrulama başarısız olursa kurulum başlatılmaz ve hata loglanır.
+İnternet yoksa uygulama çalışmayı sürdürür.
+
+0.15.0 ve önceki sürümlerde bu kontrol bulunmaz. Bir kez yeni kurulum dosyasını
+indirip yüklemeniz gerekir; sonraki sürümleri uygulama içinden alabilirsiniz.
+Kaynak koddan açılan geliştirme sürümü otomatik kurulum uygulamaz.
+
+KULLANICI ROLLERİ
 
 - Yönetici: Bütün sayfaları görür, kaynak hatalarının ayrıntılarını inceleyebilir
   ve "Tüm kaynakları tara" işlemini başlatabilir.

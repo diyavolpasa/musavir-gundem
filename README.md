@@ -51,6 +51,26 @@ sistemi bileşenidir. Kaynak haber bağlantıları varsayılan tarayıcıda aç�
 Kaynak koddan aynı masaüstü arayüzünü açmak için `start-musavir.ps1` çalıştırın;
 eski tarayıcı ve otomatik tünel akışı `start-musavir.ps1 -BrowserMode` ile kullanılabilir.
 
+### Uygulama güncellemeleri
+
+0.16.0 ve üzeri masaüstü sürümleri açılışta ve açık kaldığı sürece 6 saatte bir
+GitHub'daki son kararlı sürümü kontrol eder. **Uygulama > Güncellemeleri kontrol et**
+ile istediğiniz zaman kontrol edebilirsiniz. İnternet bağlantısı kesikse uygulama
+çalışmaya devam eder; kontrol hataları loglanır.
+
+Yeni sürüm bulunduğunda uygulama haber verir. Onaylarsanız kurulum dosyasını
+indirir; yayımlanan SHA256 ve varsa GitHub dosya özeti ile doğrular, veritabanının
+geri dönüş yedeğini oluşturur ve kurulum hazırlandıktan sonra kapanır. Kurulum
+eski işlemin bitmesini bekler, program dosyasını değiştirir ve uygulamayı tekrar
+açar. Kullanıcı verileri, filtreler ve ayarlar aynı veri klasöründe korunur.
+Güncelleme sırasında açık Cloudflare paylaşımı kapanır; yeniden açmanız gerekir.
+
+Bu özellik için 0.15.0 ve eski kurulumlardan bir kez 0.16.0 veya üstünü elle
+yüklemek gerekir. Kaynak koddan çalışan geliştirme kopyası yeni sürümü haber
+verebilir ama kodu veya Git çalışma ağacını otomatik değiştirmez. Uzaktaki
+tarayıcı oturumları masaüstü kurulumunu başlatamaz. Depoya erişim public olmalıdır;
+uygulama kullanıcıdan GitHub hesabı veya erişim anahtarı istemez.
+
 Uygulama Windows **Ayarlar > Uygulamalar** bölümünden kaldırılabilir. Kaldırma
 işlemi toplanan verileri ve kullanıcı ayarlarını korur. Bunlar
 `%LOCALAPPDATA%\MusavirGundem` klasöründe tutulur.
