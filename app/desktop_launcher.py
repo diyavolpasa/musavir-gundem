@@ -29,6 +29,7 @@ from app.services.branding import APP_ICON, set_application_identity
 from app.services.desktop_instance import DesktopInstance
 from app.services.desktop_runtime import ask_question, ensure_webview2, show_message
 from app.services.maintenance import create_database_backup
+from app.services.startup_diagnostics import show_startup_error
 from app.services.windows_tray import WindowsTray
 from app.source_catalog import sync_catalog
 from app.web.app import create_app
@@ -197,10 +198,7 @@ class DesktopLauncher:
             return 0
         except Exception as exc:
             logger.exception("Masaüstü başlatıcısı sistemi açamadı")
-            show_message(
-                f"Uygulama açılamadı:\n\n{exc}\n\nHata kaydı:\n"
-                f"{get_paths().logs_dir / 'musavir-gundem.jsonl'}", error=True,
-            )
+            show_startup_error(exc)
             return 1
         finally:
             self.stop()
@@ -241,7 +239,7 @@ class DesktopLauncher:
                 str(self._server_error) or repr(self._server_error)
                 if self._server_error else "30 saniyede yanıt alınamadı"
             )
-            raise RuntimeError(f"Yerel uygulama başlatılamadı: {detail}")
+            raise RuntimeError(f"Yerel uygulama başlatılamadı: {detail}") from self._server_error
         if catchup:
             threading.Thread(
                 target=run_startup_catchup,

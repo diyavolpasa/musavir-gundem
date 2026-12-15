@@ -7,6 +7,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from uuid import uuid4
 
 from sqlalchemy import delete, select
 from sqlalchemy.engine import Engine
@@ -72,7 +73,7 @@ def create_database_backup(
     backups_dir, _logs_dir = data_directories(session_factory)
     stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S-%f")
     safe_reason = "restore-point" if reason == "restore-point" else "backup"
-    target = backups_dir / f"{BACKUP_PREFIX}{stamp}-{safe_reason}{BACKUP_SUFFIX}"
+    target = backups_dir / f"{BACKUP_PREFIX}{stamp}-{uuid4().hex[:8]}-{safe_reason}{BACKUP_SUFFIX}"
     temporary = target.with_suffix(target.suffix + ".tmp")
     engine.dispose()
     try:
