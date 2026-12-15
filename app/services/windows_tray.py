@@ -6,7 +6,9 @@ import threading
 from collections.abc import Callable
 
 import pystray
-from PIL import Image, ImageDraw
+from PIL import Image
+
+from app.services.branding import APP_LOGO
 
 logger = logging.getLogger(__name__)
 CMD_OPEN = 1001
@@ -110,8 +112,5 @@ class WindowsTray:
 
 
 def _create_icon_image() -> Image.Image:
-    image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((3, 3, 61, 61), radius=14, fill=(20, 73, 56, 255))
-    draw.line((18, 45, 18, 19, 32, 38, 46, 19, 46, 45), fill="white", width=7)
-    return image
+    with Image.open(APP_LOGO) as source:
+        return source.convert("RGBA").resize((64, 64), Image.Resampling.LANCZOS)

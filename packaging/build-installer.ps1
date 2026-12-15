@@ -33,6 +33,7 @@ Push-Location $ProjectRoot
 try {
     & $PythonExe -m PyInstaller --noconfirm --clean --onefile --windowed `
         --name MusavirGundem `
+        --icon "app\web\static\branding\mali-gundem.ico" `
         --add-data "config;config" `
         --add-data "app\web\templates;app\web\templates" `
         --add-data "app\web\static;app\web\static" `
@@ -48,6 +49,7 @@ try {
 
     & $PythonExe -m PyInstaller --noconfirm --clean --onefile --windowed `
         --name MusavirGundem-Kurulum `
+        --icon "app\web\static\branding\mali-gundem.ico" `
         --add-data "dist\MusavirGundem.exe;payload" `
         --add-data "packaging\THIRD_PARTY_NOTICES.txt;payload" `
         packaging\installer_app.py

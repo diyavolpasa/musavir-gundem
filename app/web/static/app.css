@@ -11,7 +11,7 @@ h1 { margin-bottom: 0; font-size: clamp(24px, 4vw, 40px); }
 .account-copy span { color: #b7d8c8; font-size: 11px; }
 .logout-button { min-height: 34px; padding: 0 12px; border-color: #729c88; background: transparent; font-size: 12px; }
 .logout-button:hover { background: rgb(255 255 255 / 10%); }
-.main-nav { display: flex; gap: 8px; padding: 0 clamp(20px, 5vw, 72px); border-bottom: 1px solid #d8dfda; background: white; }
+.main-nav { position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; padding: 0 clamp(20px, 5vw, 72px); border-bottom: 1px solid #d8dfda; background: white; box-shadow: 0 3px 10px rgb(23 63 50 / 7%); }
 .main-nav a { position: relative; padding: 16px 18px 14px; color: #59675f; font-size: 14px; font-weight: 700; text-decoration: none; }
 .main-nav a:hover { color: #173f32; }
 .main-nav a.active { color: #173f32; }

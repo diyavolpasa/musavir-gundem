@@ -23,6 +23,7 @@ from app.logging_config import configure_logging
 from app.paths import get_paths
 from app.scheduler_service import build_scheduler, run_startup_catchup
 from app.services.app_updates import RELEASES_URL, AppUpdateClient, verify_download
+from app.services.branding import APP_ICON, set_application_identity
 from app.services.desktop_instance import DesktopInstance
 from app.services.desktop_runtime import ask_question, ensure_webview2, show_message
 from app.services.maintenance import create_database_backup
@@ -76,6 +77,7 @@ def run_self_test(output_path: Path) -> int:
         "templates": False,
         "static": False,
         "tray": False,
+        "app_icon": False,
     }
     errors: list[str] = []
     try:
@@ -87,6 +89,9 @@ def run_self_test(output_path: Path) -> int:
         result["templates"] = bundled_path("app/web/templates/login.html").is_file()
         result["static"] = bundled_path("app/web/static/app.css").is_file()
         result["tray"] = _create_icon_image().size == (64, 64)
+        result["app_icon"] = APP_ICON.is_file()
+        if not result["app_icon"]:
+            errors.append("Uygulama simgesi bulunamadı")
         if not result["templates"]:
             errors.append("HTML şablonları bulunamadı")
         if not result["static"]:
@@ -120,6 +125,7 @@ class DesktopLauncher:
         try:
             paths = get_paths()
             configure_logging(paths.logs_dir, console=False)
+            set_application_identity()
             self.instance = DesktopInstance()
             if not self.instance.acquire():
                 return 0
@@ -147,6 +153,7 @@ class DesktopLauncher:
             webview.start(
                 self._gui_ready, gui="edgechromium", private_mode=False,
                 storage_path=str(paths.data_dir / "desktop-profile"),
+                icon=str(APP_ICON),
             )
             return 0
         except KeyboardInterrupt:

@@ -85,7 +85,7 @@ def create_shortcut(path: Path, target: Path, *, arguments: str = "") -> None:
 def register_uninstaller(target: Path) -> None:
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, UNINSTALL_KEY) as key:
         winreg.SetValueEx(key, "DisplayName", 0, winreg.REG_SZ, APP_NAME)
-        winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, "0.16.0")
+        winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, "0.16.1")
         winreg.SetValueEx(key, "Publisher", 0, winreg.REG_SZ, "Gündem Takip Merkezi")
         winreg.SetValueEx(key, "InstallLocation", 0, winreg.REG_SZ, str(target))
         winreg.SetValueEx(
