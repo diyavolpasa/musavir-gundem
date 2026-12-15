@@ -4,8 +4,10 @@ import json
 import logging
 import os
 import re
+import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -59,7 +61,10 @@ def find_cloudflared() -> Path | None:
 
 def url_is_ready(url: str, *, timeout: float = 2.0) -> bool:
     try:
-        with urllib.request.urlopen(f"{url.rstrip('/')}/healthz", timeout=timeout) as response:
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
+        ) if url.startswith("http://127.0.0.1:") else urllib.request.build_opener()
+        with opener.open(f"{url.rstrip('/')}/healthz", timeout=timeout) as response:
             return response.status == 200
     except (OSError, urllib.error.URLError):
         return False
@@ -106,6 +111,36 @@ def run_self_test(output_path: Path) -> int:
     return 0 if result["ok"] else 1
 
 
+def run_startup_test(output_path: Path) -> int:
+    """Exercise the packaged HTTP server with a fresh database and a free port."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    data_dir = Path(tempfile.mkdtemp(prefix="startup-test-", dir=output_path.parent))
+    previous_data_dir = os.environ.get("MUSAVIR_GUNDEM_DATA_DIR")
+    os.environ["MUSAVIR_GUNDEM_DATA_DIR"] = str(data_dir)
+    launcher = DesktopLauncher()
+    result: dict[str, object] = {"version": __version__, "data_dir": str(data_dir), "ok": False}
+    try:
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        launcher._startup(port=port, catchup=False)
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(f"http://127.0.0.1:{port}/setup", timeout=5) as response:
+            result["setup_status"] = response.status
+            result["ok"] = response.status == 200
+    except Exception as exc:
+        logger.exception("Paket başlangıç testi başarısız")
+        result["error"] = str(exc)
+    finally:
+        launcher.stop()
+        if previous_data_dir is None:
+            os.environ.pop("MUSAVIR_GUNDEM_DATA_DIR", None)
+        else:
+            os.environ["MUSAVIR_GUNDEM_DATA_DIR"] = previous_data_dir
+    output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    return 0 if result["ok"] else 1
+
+
 class DesktopLauncher:
     def __init__(self) -> None:
         self.stop_event = threading.Event()
@@ -120,6 +155,8 @@ class DesktopLauncher:
         self._tray_ready = False
         self._update_lock = threading.Lock()
         self._server_thread: threading.Thread | None = None
+        self._server_failed = threading.Event()
+        self._server_error: BaseException | None = None
 
     def run(self, *, background: bool = False) -> int:
         try:
@@ -161,14 +198,16 @@ class DesktopLauncher:
         except Exception as exc:
             logger.exception("Masaüstü başlatıcısı sistemi açamadı")
             show_message(
-                f"Uygulama açılamadı:\n\n{exc}\n\nAyrıntılar loglara kaydedildi.", error=True,
+                f"Uygulama açılamadı:\n\n{exc}\n\nHata kaydı:\n"
+                f"{get_paths().logs_dir / 'musavir-gundem.jsonl'}", error=True,
             )
             return 1
         finally:
             self.stop()
 
-    def _startup(self) -> None:
-        if url_is_ready(LOCAL_URL):
+    def _startup(self, *, port: int = 8765, catchup: bool = True) -> None:
+        local_url = f"http://127.0.0.1:{port}"
+        if url_is_ready(local_url):
             raise RuntimeError(
                 "8765 portunda başka bir başlatıcıyla açılmış uygulama çalışıyor. "
                 "Önce eski PowerShell/başlatıcı penceresinden onu kapatın, "
@@ -188,24 +227,37 @@ class DesktopLauncher:
         config = uvicorn.Config(
             app,
             host="127.0.0.1",
-            port=8765,
+            port=port,
             log_config=None,
             access_log=False,
         )
         self.server = uvicorn.Server(config)
         self._server_thread = threading.Thread(
-            target=self.server.run, name="local-web-server", daemon=True,
+            target=self._run_server, name="local-web-server", daemon=True,
         )
         self._server_thread.start()
-        if not self._wait_for_url(LOCAL_URL, 30):
-            raise RuntimeError("Yerel uygulama 30 saniye içinde başlatılamadı")
-        threading.Thread(
-            target=run_startup_catchup,
-            args=(session_factory,),
-            name="startup-catchup",
-            daemon=True,
-        ).start()
+        if not self._wait_for_url(local_url, 30):
+            detail = (
+                str(self._server_error) or repr(self._server_error)
+                if self._server_error else "30 saniyede yanıt alınamadı"
+            )
+            raise RuntimeError(f"Yerel uygulama başlatılamadı: {detail}")
+        if catchup:
+            threading.Thread(
+                target=run_startup_catchup,
+                args=(session_factory,),
+                name="startup-catchup",
+                daemon=True,
+            ).start()
         print("Yerel uygulama hazır.")
+
+    def _run_server(self) -> None:
+        try:
+            self.server.run()
+        except BaseException as exc:
+            self._server_error = exc
+            logger.exception("Yerel HTTP sunucusu başlatılamadı")
+            self._server_failed.set()
 
     def show_window(self) -> None:
         if self.window is not None:
@@ -393,6 +445,8 @@ class DesktopLauncher:
     def _wait_for_url(self, url: str, seconds: int) -> bool:
         deadline = time.monotonic() + seconds
         while time.monotonic() < deadline and not self.stop_event.wait(0.4):
+            if url.startswith("http://127.0.0.1:") and self._server_failed.is_set():
+                return False
             if url_is_ready(url, timeout=2):
                 return True
         return False
@@ -441,6 +495,8 @@ class DesktopLauncher:
 def main() -> None:
     if len(sys.argv) == 3 and sys.argv[1] == "--self-test":
         raise SystemExit(run_self_test(Path(sys.argv[2])))
+    if len(sys.argv) == 3 and sys.argv[1] == "--startup-test":
+        raise SystemExit(run_startup_test(Path(sys.argv[2])))
     raise SystemExit(DesktopLauncher().run(background="--background" in sys.argv))
 
 

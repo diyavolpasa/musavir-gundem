@@ -91,3 +91,24 @@ def test_old_browser_server_requires_explicit_restart(monkeypatch: pytest.Monkey
     with pytest.raises(RuntimeError, match="eski PowerShell"):
         launcher._startup()
     assert launcher.server is None
+
+
+def test_server_thread_failure_is_captured_and_health_wait_stops() -> None:
+    launcher = DesktopLauncher()
+    launcher.server = Mock()
+    launcher.server.run.side_effect = OSError(10013, "socket access denied")
+    launcher._run_server()
+    assert launcher._server_failed.is_set()
+    assert "socket access denied" in str(launcher._server_error)
+    assert not launcher._wait_for_url("http://127.0.0.1:8765", 30)
+
+
+def test_loopback_health_check_ignores_system_proxy(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.desktop_launcher import url_is_ready
+
+    opener = MagicMock()
+    opener.open.return_value.__enter__.return_value.status = 200
+    build = Mock(return_value=opener)
+    monkeypatch.setattr("app.desktop_launcher.urllib.request.build_opener", build)
+    assert url_is_ready("http://127.0.0.1:8765")
+    assert build.call_args.args[0].proxies == {}

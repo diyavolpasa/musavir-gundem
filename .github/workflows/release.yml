@@ -47,6 +47,22 @@ jobs:
         shell: pwsh
         run: .\packaging\build-installer.ps1 -OutputDirectory "$PWD\outputs"
 
+      - name: Temiz veritabanıyla paket başlangıcını doğrula
+        shell: pwsh
+        run: |
+          $reportPath = Join-Path $PWD "outputs\startup-test.json"
+          $probe = Start-Process -FilePath "$PWD\dist\MusavirGundem.exe" -ArgumentList @("--startup-test", ('"' + $reportPath + '"')) -WindowStyle Hidden -PassThru
+          if (-not $probe.WaitForExit(60000)) {
+            Stop-Process -Id $probe.Id -ErrorAction SilentlyContinue
+            throw "Paket başlangıç testi zaman aşımına uğradı."
+          }
+          Get-Content -LiteralPath $reportPath
+          $report = Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json
+          if (-not $report.ok -or $probe.ExitCode -ne 0) {
+            Get-Content -LiteralPath (Join-Path $report.data_dir "logs\musavir-gundem.jsonl") -Tail 30
+            throw "Paket başlangıç testi başarısız."
+          }
+
       - name: GitHub Release oluştur
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
