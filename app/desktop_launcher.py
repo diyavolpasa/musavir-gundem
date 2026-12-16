@@ -35,6 +35,7 @@ from app.source_catalog import sync_catalog
 from app.web.app import create_app
 
 LOCAL_URL = "http://127.0.0.1:8765"
+STARTUP_TIMEOUT_SECONDS = 120
 PUBLIC_URL_PATTERN = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
 CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 SessionFactory = sessionmaker[Session]
@@ -60,13 +61,19 @@ def find_cloudflared() -> Path | None:
     return next((path for path in candidates if path.is_file()), None)
 
 
+def probe_url(url: str, *, timeout: float = 2.0) -> None:
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}),
+    ) if url.startswith("http://127.0.0.1:") else urllib.request.build_opener()
+    with opener.open(f"{url.rstrip('/')}/healthz", timeout=timeout) as response:
+        if response.status != 200:
+            raise OSError(f"Sağlık denetimi HTTP {response.status} yanıtı verdi: {url}/healthz")
+
+
 def url_is_ready(url: str, *, timeout: float = 2.0) -> bool:
     try:
-        opener = urllib.request.build_opener(
-            urllib.request.ProxyHandler({}),
-        ) if url.startswith("http://127.0.0.1:") else urllib.request.build_opener()
-        with opener.open(f"{url.rstrip('/')}/healthz", timeout=timeout) as response:
-            return response.status == 200
+        probe_url(url, timeout=timeout)
+        return True
     except (OSError, urllib.error.URLError):
         return False
 
@@ -158,6 +165,7 @@ class DesktopLauncher:
         self._server_thread: threading.Thread | None = None
         self._server_failed = threading.Event()
         self._server_error: BaseException | None = None
+        self._last_health_error: BaseException | None = None
 
     def run(self, *, background: bool = False) -> int:
         try:
@@ -207,7 +215,7 @@ class DesktopLauncher:
         local_url = f"http://127.0.0.1:{port}"
         if url_is_ready(local_url):
             raise RuntimeError(
-                "8765 portunda başka bir başlatıcıyla açılmış uygulama çalışıyor. "
+                f"{port} portunda başka bir başlatıcıyla açılmış uygulama çalışıyor. "
                 "Önce eski PowerShell/başlatıcı penceresinden onu kapatın, "
                 "sonra masaüstü kısayolunu yeniden açın."
             )
@@ -234,12 +242,16 @@ class DesktopLauncher:
             target=self._run_server, name="local-web-server", daemon=True,
         )
         self._server_thread.start()
-        if not self._wait_for_url(local_url, 30):
+        if not self._wait_for_url(local_url, STARTUP_TIMEOUT_SECONDS):
             detail = (
                 str(self._server_error) or repr(self._server_error)
-                if self._server_error else "30 saniyede yanıt alınamadı"
+                if self._server_error else
+                f"{STARTUP_TIMEOUT_SECONDS} saniyede yanıt alınamadı. "
+                f"Adres: {local_url}/healthz. Son bağlantı hatası: {self._last_health_error}"
             )
-            raise RuntimeError(f"Yerel uygulama başlatılamadı: {detail}") from self._server_error
+            raise RuntimeError(f"Yerel uygulama başlatılamadı: {detail}") from (
+                self._server_error or self._last_health_error
+            )
         if catchup:
             threading.Thread(
                 target=run_startup_catchup,
@@ -256,6 +268,13 @@ class DesktopLauncher:
             self._server_error = exc
             logger.exception("Yerel HTTP sunucusu başlatılamadı")
             self._server_failed.set()
+        finally:
+            if not self.stop_event.is_set() and not self._server_failed.is_set():
+                self._server_error = RuntimeError(
+                    "Yerel HTTP sunucusu beklenmedik biçimde durdu. "
+                    "Ayrıntılar için aşağıdaki son log kayıtlarına bakın.",
+                )
+                self._server_failed.set()
 
     def show_window(self) -> None:
         if self.window is not None:
@@ -442,11 +461,16 @@ class DesktopLauncher:
 
     def _wait_for_url(self, url: str, seconds: int) -> bool:
         deadline = time.monotonic() + seconds
+        local = url.startswith("http://127.0.0.1:")
         while time.monotonic() < deadline and not self.stop_event.wait(0.4):
-            if url.startswith("http://127.0.0.1:") and self._server_failed.is_set():
+            if local and self._server_failed.is_set():
                 return False
-            if url_is_ready(url, timeout=2):
+            try:
+                probe_url(url, timeout=min(2.0, max(0.01, deadline - time.monotonic())))
                 return True
+            except (OSError, urllib.error.URLError) as exc:
+                if local:
+                    self._last_health_error = exc
         return False
 
     @staticmethod

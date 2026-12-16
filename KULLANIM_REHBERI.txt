@@ -27,11 +27,14 @@ kullanır.
 2. UYGULAMAYI AÇMA VE GİRİŞ
 ---------------------------
 
-Uygulama açılamazsa (0.16.2 ve sonrası): Hata penceresinde asıl hata ve varsa
-oluşturulan tanılama dosyasının tam yolu gösterilir. "Hata ayrıntıları panoya
-kopyalansın mı?" sorusuna Evet deyip destek görüşmesine Ctrl+V ile yapıştırın.
-Normal log klasörü oluşmasa bile tanılama metni panoya kopyalanabilir. Dosya
-yazılamadıysa ekranda açıkça belirtilir; log klasörü aramak zorunda değilsiniz.
+Kurulum, güncelleme veya ilk açılış başarısızsa (0.16.3 ve sonrası), hata
+penceresinde hata türü, ayrıntılı hata zinciri, sürüm, sistem bilgisi ve varsa
+son log kayıtları doğrudan gösterilir. Metni kaydırabilir, bir bölümünü seçip
+Ctrl+C yapabilir veya "Tümünü kopyala" düğmesini kullanabilirsiniz. Pencere siz
+kapatana kadar açık kalır. Normal log klasörü oluşmasa bile hata ekranda görünür.
+Ek tanılama dosyası yazılabilirse yolu da gösterilir; yazılamaması hatayı gizlemez.
+Yerel servisin ilk açılışta hazır olması için en fazla 120 saniye beklenir
+(önceden 30 saniyeydi). Servis daha erken çökerse hata hemen gösterilir.
 
 Kurulum için size verilen MusavirGundem-Kurulum.exe dosyasını bir kez açın.
 Python kurmanız gerekmez. Masaüstü penceresi Microsoft Edge WebView2 Runtime

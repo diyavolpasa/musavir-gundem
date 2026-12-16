@@ -112,3 +112,55 @@ def test_loopback_health_check_ignores_system_proxy(monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr("app.desktop_launcher.urllib.request.build_opener", build)
     assert url_is_ready("http://127.0.0.1:8765")
     assert build.call_args.args[0].proxies == {}
+
+
+def test_slow_startup_can_become_ready_after_old_30_second_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.desktop_launcher import STARTUP_TIMEOUT_SECONDS
+
+    launcher = DesktopLauncher()
+    elapsed = [0.0]
+
+    def wait(seconds):
+        elapsed[0] += seconds
+        return False
+
+    def probe(*args, **kwargs):
+        if elapsed[0] < 35:
+            raise ConnectionRefusedError("not ready yet")
+
+    monkeypatch.setattr("app.desktop_launcher.time.monotonic", lambda: elapsed[0])
+    monkeypatch.setattr(launcher.stop_event, "wait", wait)
+    monkeypatch.setattr("app.desktop_launcher.probe_url", probe)
+    assert STARTUP_TIMEOUT_SECONDS == 120
+    assert launcher._wait_for_url("http://127.0.0.1:8765", STARTUP_TIMEOUT_SECONDS)
+    assert elapsed[0] >= 35
+
+
+def test_timeout_keeps_last_connection_error_and_uses_extended_budget(
+    monkeypatch: pytest.MonkeyPatch, tmp_path,
+) -> None:
+    from app.desktop_launcher import STARTUP_TIMEOUT_SECONDS
+
+    launcher = DesktopLauncher()
+    error = ConnectionRefusedError(10061, "connection refused")
+    launcher._last_health_error = error
+    monkeypatch.setenv("MUSAVIR_GUNDEM_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr("app.desktop_launcher.url_is_ready", lambda _: False)
+    monkeypatch.setattr("app.desktop_launcher.threading.Thread", Mock())
+    wait = Mock(return_value=False)
+    monkeypatch.setattr(launcher, "_wait_for_url", wait)
+    with pytest.raises(RuntimeError, match="120 saniyede") as captured:
+        launcher._startup(catchup=False)
+    wait.assert_called_once_with("http://127.0.0.1:8765", STARTUP_TIMEOUT_SECONDS)
+    assert "10061" in str(captured.value)
+    assert captured.value.__cause__ is error
+
+
+def test_server_exit_without_exception_stops_readiness_wait() -> None:
+    launcher = DesktopLauncher()
+    launcher.server = Mock()
+    launcher._run_server()
+    assert launcher._server_failed.is_set()
+    assert "beklenmedik" in str(launcher._server_error)

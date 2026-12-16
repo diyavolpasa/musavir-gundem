@@ -52,7 +52,7 @@ jobs:
         run: |
           $reportPath = Join-Path $PWD "outputs\startup-test.json"
           $probe = Start-Process -FilePath "$PWD\dist\MusavirGundem.exe" -ArgumentList @("--startup-test", ('"' + $reportPath + '"')) -WindowStyle Hidden -PassThru
-          if (-not $probe.WaitForExit(60000)) {
+          if (-not $probe.WaitForExit(180000)) {
             Stop-Process -Id $probe.Id -ErrorAction SilentlyContinue
             throw "Paket başlangıç testi zaman aşımına uğradı."
           }

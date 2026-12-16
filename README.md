@@ -39,6 +39,12 @@ sistem tepsisine gizler; otomatik taramalar devam eder. Tepsi simgesindeki
 **Paneli aç** pencereyi geri getirir, **Tamamen çık** uygulamayı durdurur.
 Kısayola tekrar tıklamak da açık pencereyi öne getirir.
 
+Kurulum, güncelleme ve başlangıç hataları kaydırılabilir bir Windows penceresinde
+tam hata zinciri ve varsa son log kayıtlarıyla gösterilir. **Tümünü kopyala**
+veya metni seçip **Ctrl+C** ile paylaşabilirsiniz; log dosyası oluşması gerekmez.
+Yerel servis için başlangıç bekleme süresi 120 saniyedir. Servis erken durursa
+bu süre beklenmeden hata gösterilir.
+
 Cloudflare paylaşımı başlangıçta kapalıdır. Tepsi menüsünden **Dış paylaşımı aç /
 kapat** seçeneğini kullanın. Bağlantı hazır olunca panoya kopyalanır; **Dış adresi
 kopyala** ile tekrar alabilirsiniz. Paylaşımı kapatmak yerel taramaları durdurmaz.

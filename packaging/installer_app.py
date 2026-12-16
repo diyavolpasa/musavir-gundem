@@ -13,6 +13,7 @@ from ctypes import wintypes
 from pathlib import Path
 
 from app.services.desktop_runtime import ensure_webview2
+from app.services.startup_diagnostics import show_startup_error
 
 APP_NAME = "Müşavir Gündem"
 APP_FOLDER = "MusavirGundem"
@@ -85,7 +86,7 @@ def create_shortcut(path: Path, target: Path, *, arguments: str = "") -> None:
 def register_uninstaller(target: Path) -> None:
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, UNINSTALL_KEY) as key:
         winreg.SetValueEx(key, "DisplayName", 0, winreg.REG_SZ, APP_NAME)
-        winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, "0.16.2")
+        winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, "0.16.3")
         winreg.SetValueEx(key, "Publisher", 0, winreg.REG_SZ, "Gündem Takip Merkezi")
         winreg.SetValueEx(key, "InstallLocation", 0, winreg.REG_SZ, str(target))
         winreg.SetValueEx(
@@ -185,6 +186,14 @@ def self_test(output: Path) -> int:
 
 
 def interactive_install() -> int:
+    try:
+        return _interactive_install()
+    except Exception as exc:
+        show_startup_error(exc, context="Kurulum hatası")
+        return 1
+
+
+def _interactive_install() -> int:
     intro = (
         "Müşavir Gündem bu bilgisayara kurulacak.\n\n"
         "Python veya başka bir ek program gerekmez.\n"
@@ -198,11 +207,7 @@ def interactive_install() -> int:
         message("Masaüstü kısayolu oluşturulsun mu?", flags=MB_YESNO | MB_ICONQUESTION)
         == IDYES
     )
-    try:
-        executable = install(desktop_shortcut=desktop_shortcut)
-    except Exception as exc:
-        message(f"Kurulum tamamlanamadı:\n\n{exc}", flags=MB_ICONERROR)
-        return 1
+    executable = install(desktop_shortcut=desktop_shortcut)
     if (
         message(
             "Kurulum tamamlandı. Uygulama şimdi açılsın mı?",
@@ -254,12 +259,7 @@ def update_install(process_id: int) -> int:
         return 0
     except Exception as exc:
         logging.exception("Güncelleme kurulumu başarısız")
-        message(
-            f"Güncelleme tamamlanamadı:\n\n{exc}\n\nVerileriniz korunuyor. "
-            "Kurulum dosyasını tekrar açabilir veya mevcut kısayoldan "
-            "uygulamayı başlatabilirsiniz.",
-            flags=MB_ICONERROR,
-        )
+        show_startup_error(exc, context="Güncelleme hatası · Kullanıcı verileri korunur")
         return 1
 
 

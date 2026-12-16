@@ -57,7 +57,25 @@ def test_wait_failure_does_not_install_or_restart(monkeypatch: pytest.MonkeyPatc
     install = Mock()
     monkeypatch.setattr(installer_app, "install", install)
     message = Mock()
-    monkeypatch.setattr(installer_app, "message", message)
+    monkeypatch.setattr(installer_app, "show_startup_error", message)
     assert installer_app.update_install(4321) == 1
     install.assert_not_called()
     message.assert_called_once()
+
+
+@pytest.mark.parametrize("stage", ["install_dir", "ensure_webview2", "install", "Popen"])
+def test_interactive_setup_reports_errors_including_launch_failure(
+    monkeypatch: pytest.MonkeyPatch, stage: str,
+) -> None:
+    monkeypatch.setattr(installer_app, "message", Mock(return_value=installer_app.IDYES))
+    monkeypatch.setattr(installer_app, "install_dir", lambda: Path("install-dir"))
+    monkeypatch.setattr(installer_app, "ensure_webview2", lambda: True)
+    monkeypatch.setattr(installer_app, "install", lambda **kw: Path("app.exe"))
+    monkeypatch.setattr(installer_app.subprocess, "Popen", Mock())
+    error = PermissionError("kurulum dosyasına erişilemiyor")
+    target = installer_app.subprocess if stage == "Popen" else installer_app
+    monkeypatch.setattr(target, stage, Mock(side_effect=error))
+    show = Mock()
+    monkeypatch.setattr(installer_app, "show_startup_error", show)
+    assert installer_app.interactive_install() == 1
+    show.assert_called_once_with(error, context="Kurulum hatası")
